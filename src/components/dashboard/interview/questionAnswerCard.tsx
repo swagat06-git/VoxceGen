@@ -9,12 +9,12 @@ interface QuestionCardProps {
 function QuestionAnswerCard({ questionNumber, question, answer }: QuestionCardProps) {
   return (
     <>
-      <div className=" shadow-md mb-2 bg-slate-50 rounded-2xl py-2">
-        <div className="flex flex-row items-center	">
-          <CardTitle className="text-lg min-w-[42px] bg-indigo-200 rounded-full p-1 mx-3">
+      <div className="shadow-md mb-2 bg-slate-50 rounded-2xl py-2 px-1">
+        <div className="flex flex-row items-start">
+          <CardTitle className="text-lg min-w-[42px] bg-indigo-200 rounded-full p-1 mx-2 sm:mx-3 shrink-0">
             <p className="my-auto text-center">{questionNumber}</p>
           </CardTitle>
-          <div className="flex flex-col p-1">
+          <div className="flex flex-col p-1 min-w-0 break-words">
             <p className="font-medium">{question}</p>
             <p>{answer}</p>
           </div>

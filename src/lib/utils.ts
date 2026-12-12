@@ -14,6 +14,9 @@ export function convertToAscii(inputString: string) {
 
 export function formatTimestampToDateHHMM(timestamp: string): string {
   const date = new Date(timestamp);
+  if (Number.isNaN(date.getTime())) {
+    return "";
+  }
 
   // Format date to YYYY-MM-DD
   const datePart = `${date.getDate().toString().padStart(2, "0")}-${(date.getMonth() + 1).toString().padStart(2, "0")}-${date.getFullYear()}`;
@@ -29,10 +32,13 @@ export function formatTimestampToDateHHMM(timestamp: string): string {
 export function testEmail(email: string) {
   const re = /\S+@\S+\.\S+/;
 
-  return re.test(email);
+  return re.test(email.trim());
 }
 
 export function convertSecondstoMMSS(seconds: number) {
+  if (!Number.isFinite(seconds) || seconds < 0) {
+    return "0m 00s";
+  }
   const minutes = Math.trunc(seconds / 60);
   const remainingSeconds = Math.round(seconds % 60);
 

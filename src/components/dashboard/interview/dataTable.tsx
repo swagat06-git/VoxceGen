@@ -84,19 +84,20 @@ function DataTable({ data, interviewId }: DataTableProps) {
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
-                <span className="cursor-pointer mr-2 flex-shrink-0">
-                  <ExternalLink
-                    size={16}
-                    className="text-current hover:text-indigo-600"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      window.open(
-                        `/interviews/${interviewId}?call=${row.original.call_id}`,
-                        "_blank",
-                      );
-                    }}
-                  />
-                </span>
+                <button
+                  type="button"
+                  aria-label="Open response details"
+                  className="cursor-pointer mr-2 flex-shrink-0"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    window.open(
+                      `/interviews/${interviewId}?call=${row.original.call_id}`,
+                      "_blank",
+                    );
+                  }}
+                >
+                  <ExternalLink size={16} className="text-current hover:text-indigo-600" />
+                </button>
               </TooltipTrigger>
               <TooltipContent side="top" className="bg-gray-500 text-white font-normal">
                 View Response
@@ -207,7 +208,7 @@ function DataTable({ data, interviewId }: DataTableProps) {
   });
 
   return (
-    <div className="rounded-md border">
+    <div className="rounded-md border overflow-x-auto">
       <Table>
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (
