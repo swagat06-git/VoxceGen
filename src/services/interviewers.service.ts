@@ -1,69 +1,44 @@
-import { supabase } from "@/lib/supabase";
+import axios from "axios";
 
-const getAllInterviewers = async (clientId = "") => {
+const getAllInterviewers = async (_clientId = "") => {
   try {
-    const { data: clientData, error: clientError } = await supabase.from("interviewer").select("*");
+    const res = await axios.get("/api/db/interviewers");
 
-    if (clientError) {
-      console.error(`Error fetching interviewers for clientId ${clientId}:`, clientError);
-
-      return [];
-    }
-
-    return clientData || [];
+    return res.data?.data || [];
   } catch (error) {
-    console.log(error);
+    console.error("getAllInterviewers failed:", error);
 
     return [];
   }
 };
 
 const createInterviewer = async (payload: any) => {
-  // Check for existing interviewer with the same name
-  const { data: existingInterviewer, error: checkError } = await supabase
-    .from("interviewer")
-    .select("*")
-    .eq("name", payload.name)
-    .filter("agent_id", "eq", payload.agent_id)
-    .single();
+  try {
+    const res = await axios.post("/api/db/interviewers", payload);
 
-  if (checkError && checkError.code !== "PGRST116") {
-    console.error("Error checking existing interviewer:", checkError);
+    return res.data?.data ?? null;
+  } catch (error) {
+    console.error("createInterviewer failed:", error);
 
     return null;
   }
-
-  if (existingInterviewer) {
-    console.error("An interviewer with this name already exists");
-
-    return null;
-  }
-
-  const { error, data } = await supabase.from("interviewer").insert({ ...payload });
-
-  if (error) {
-    console.error("Error creating interviewer:", error);
-
-    return null;
-  }
-
-  return data;
 };
 
-const getInterviewer = async (interviewerId: bigint) => {
-  const { data: interviewerData, error: interviewerError } = await supabase
-    .from("interviewer")
-    .select("*")
-    .eq("id", interviewerId)
-    .single();
+const getInterviewer = async (interviewerId: bigint | number | string) => {
+  if (!interviewerId || String(interviewerId) === "0") {
+    return null;
+  }
+  try {
+    const res = await axios.get(
+      `/api/db/interviewers?id=${encodeURIComponent(String(interviewerId))}`,
+    );
 
-  if (interviewerError) {
-    console.error("Error fetching interviewer:", interviewerError);
+    return res.data?.data ?? null;
+  } catch (error) {
+    console.error("getInterviewer failed:", error);
 
     return null;
   }
-
-  return interviewerData;
 };
 
 export const InterviewerService = {
