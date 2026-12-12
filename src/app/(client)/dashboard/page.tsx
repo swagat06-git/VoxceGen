@@ -150,8 +150,8 @@ function Interviews() {
                       </div>
                     </div>
                     <p className="text-l text-center">
-                      Contact <span className="font-semibold">founders@folo-up.co</span> to upgrade
-                      your plan.
+                      Contact <span className="font-semibold">VoxceGen Gnani.ai support</span> to
+                      upgrade your plan.
                     </p>
                   </div>
                 </Modal>
