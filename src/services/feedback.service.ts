@@ -1,15 +1,10 @@
-import { supabase } from "@/lib/supabase";
 import type { FeedbackData } from "@/types/response";
+import axios from "axios";
 
 const submitFeedback = async (feedbackData: FeedbackData) => {
-  const { error, data } = await supabase.from("feedback").insert(feedbackData).select();
+  const res = await axios.post("/api/db/feedback", feedbackData);
 
-  if (error) {
-    console.error("Error submitting feedback:", error);
-    throw error;
-  }
-
-  return data;
+  return res.data?.data;
 };
 
 export const FeedbackService = {
