@@ -1,3 +1,15 @@
+```text
+██╗   ██╗  ██████╗  ██╗  ██╗  ██████╗ ███████╗  ██████╗  ███████╗ ███╗   ██╗
+██║   ██║ ██╔═══██╗ ╚██╗██╔╝ ██╔════╝ ██╔════╝ ██╔════╝  ██╔════╝ ████╗  ██║
+██║   ██║ ██║   ██║  ╚███╔╝  ██║      █████╗   ██║  ███╗ █████╗   ██╔██╗ ██║
+╚██╗ ██╔╝ ██║   ██║  ██╔██╗  ██║      ██╔══╝   ██║   ██║ ██╔══╝   ██║╚██╗██║
+ ╚████╔╝  ╚██████╔╝ ██╔╝ ██╗ ╚██████╗ ███████╗ ╚██████╔╝ ███████╗ ██║ ╚████║
+  ╚═══╝    ╚═════╝  ╚═╝  ╚═╝  ╚═════╝ ╚══════╝  ╚═════╝  ╚══════╝ ╚═╝  ╚═══╝
+
+            [ AUTONOMOUS VOICE SCREENING & INTERVIEW PLATFORM ]
+           [ GNANI.AI + NEXT.JS 16 + SUPABASE + CLERK + VERCEL ]
+```
+
 # VoxceGen Gnani.ai — Autonomous Voice Screening & Candidate Evaluation Platform
 
 **Live Application:** [https://voxce-gen.vercel.app/](https://voxce-gen.vercel.app/)
