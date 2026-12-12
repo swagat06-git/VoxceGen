@@ -27,10 +27,14 @@ import type { Interview } from "@/types/interview";
 import type { Response } from "@/types/response";
 import { useOrganization } from "@clerk/nextjs";
 import { Eye, Filter, Palette, Pencil, Share2, UserIcon } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import React, { useState, useEffect, use } from "react";
-import { ChromePicker } from "react-color";
 import { toast } from "sonner";
+
+const ChromePicker = dynamic(() => import("react-color").then((mod) => mod.ChromePicker), {
+  ssr: false,
+});
 
 interface Props {
   params: Promise<{
@@ -70,33 +74,36 @@ function InterviewHome({ params, searchParams }: Props) {
         ? `${protocol}://${base_url}/call/${interview?.readable_slug}`
         : interview.url.startsWith("http")
           ? interview.url
-          : `https://${interview.url}`;
+          : `${protocol}://${interview.url}`;
       window.open(url, "_blank");
     } else {
       console.error("Interview URL is null or undefined.");
     }
   };
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: fetch on id or insights completion only
   useEffect(() => {
     const fetchInterview = async () => {
       try {
         const response = await getInterviewById(resolvedParams.interviewId);
+        if (!response) {
+          return;
+        }
         setInterview(response);
         setIsActive(response.is_active);
         setIsViewed(response.is_viewed);
         setThemeColor(response.theme_color ?? "#4F46E5");
         seticonColor(response.theme_color ?? "#4F46E5");
-        setLoading(true);
       } catch (error) {
         console.error(error);
       } finally {
         setLoading(false);
       }
     };
-    if (!interview || !isGeneratingInsights) {
+    if (!isGeneratingInsights) {
       fetchInterview();
     }
-  }, [getInterviewById, resolvedParams.interviewId, isGeneratingInsights, interview]);
+  }, [resolvedParams.interviewId, isGeneratingInsights]);
 
   useEffect(() => {
     const fetchOrganizationData = async () => {
@@ -117,9 +124,42 @@ function InterviewHome({ params, searchParams }: Props) {
   useEffect(() => {
     const fetchResponses = async () => {
       try {
-        const response = await ResponseService.getAllResponses(resolvedParams.interviewId);
-        setResponses(response);
-        setLoading(true);
+        const list = (await ResponseService.getAllResponses(
+          resolvedParams.interviewId,
+        )) as Response[];
+        setResponses(list);
+
+        const pending = list.filter((r) => !r.is_analysed && r.call_id);
+        if (pending.length > 0) {
+          await Promise.all(
+            pending.map(async (r) => {
+              try {
+                const res = await fetch("/api/get-call", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ id: r.call_id }),
+                });
+                if (res.ok) {
+                  const data = await res.json();
+                  setResponses((prev) =>
+                    prev?.map((item) =>
+                      item.call_id === r.call_id
+                        ? {
+                            ...item,
+                            is_analysed: true,
+                            analytics: data.analytics,
+                            details: data.callResponse,
+                          }
+                        : item,
+                    ),
+                  );
+                }
+              } catch (err) {
+                console.error("Failed to auto-analyse response:", err);
+              }
+            }),
+          );
+        }
       } catch (error) {
         console.error(error);
       } finally {
@@ -503,16 +543,18 @@ function InterviewHome({ params, searchParams }: Props) {
       <Modal open={showColorPicker} closeOnOutsideClick={false} onClose={applyColorChange}>
         <div className="w-[250px] p-3">
           <h3 className="text-lg font-semibold mb-4 text-center">Choose a Theme Color</h3>
-          <ChromePicker
-            disableAlpha={true}
-            color={themeColor}
-            styles={{
-              default: {
-                picker: { width: "100%" },
-              },
-            }}
-            onChange={handleColorChange}
-          />
+          {showColorPicker ? (
+            <ChromePicker
+              disableAlpha={true}
+              color={themeColor}
+              styles={{
+                default: {
+                  picker: { width: "100%" },
+                },
+              }}
+              onChange={handleColorChange}
+            />
+          ) : null}
         </div>
       </Modal>
       {isSharePopupOpen && (
