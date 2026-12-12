@@ -1,49 +1,30 @@
+import { gnaniChatCompletion } from "@/lib/gnani";
 import { logger } from "@/lib/logger";
 import { SYSTEM_PROMPT, generateQuestionsPrompt } from "@/lib/prompts/generate-questions";
 import { NextResponse } from "next/server";
-import { OpenAI } from "openai";
 
 export const maxDuration = 60;
 
 export async function POST(req: Request) {
   logger.info("generate-interview-questions request received");
-  const body = await req.json();
-
-  const openai = new OpenAI({
-    apiKey: process.env.OPENAI_API_KEY,
-    maxRetries: 5,
-    dangerouslyAllowBrowser: true,
-  });
 
   try {
-    const baseCompletion = await openai.chat.completions.create({
-      model: "gpt-4o",
+    const body = await req.json();
+
+    const content = await gnaniChatCompletion({
       messages: [
-        {
-          role: "system",
-          content: SYSTEM_PROMPT,
-        },
-        {
-          role: "user",
-          content: generateQuestionsPrompt(body),
-        },
+        { role: "system", content: SYSTEM_PROMPT },
+        { role: "user", content: generateQuestionsPrompt(body) },
       ],
-      response_format: { type: "json_object" },
+      jsonMode: true,
+      maxTokens: 2048,
     });
 
-    const basePromptOutput = baseCompletion.choices[0] || {};
-    const content = basePromptOutput.message?.content;
+    logger.info("Interview questions generated successfully with Gnani Evon");
 
-    logger.info("Interview questions generated successfully");
-
-    return NextResponse.json(
-      {
-        response: content,
-      },
-      { status: 200 },
-    );
+    return NextResponse.json({ response: content }, { status: 200 });
   } catch (error) {
-    logger.error("Error generating interview questions");
+    logger.error("Error generating interview questions", error);
 
     return NextResponse.json({ error: "internal server error" }, { status: 500 });
   }
