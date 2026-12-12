@@ -13,6 +13,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { useResponses } from "@/contexts/responses.context";
+import { WavMicRecorder } from "@/lib/audio-recorder";
 import { isLightColor, testEmail } from "@/lib/utils";
 import { FeedbackService } from "@/services/feedback.service";
 import { InterviewerService } from "@/services/interviewers.service";
@@ -20,41 +21,44 @@ import { ResponseService } from "@/services/responses.service";
 import type { Interview } from "@/types/interview";
 import type { FeedbackData } from "@/types/response";
 import axios from "axios";
-import { AlarmClockIcon, ArrowUpRightSquareIcon, CheckCircleIcon, XCircleIcon } from "lucide-react";
+import {
+  AlarmClockIcon,
+  ArrowUpRightSquareIcon,
+  CheckCircleIcon,
+  Mic,
+  Send,
+  Volume2,
+  XCircleIcon,
+} from "lucide-react";
 import Image from "next/image";
-import React, { useState, useEffect, useRef } from "react";
-import { RetellWebClient } from "retell-client-js-sdk";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { toast } from "sonner";
 import MiniLoader from "../loaders/mini-loader/miniLoader";
 import { Button } from "../ui/button";
 import { Card, CardHeader, CardTitle } from "../ui/card";
 import { TabSwitchWarning, useTabSwitchPrevention } from "./tabSwitchPrevention";
 
-const webClient = new RetellWebClient();
-
 type InterviewProps = {
   interview: Interview;
 };
 
-type registerCallResponseType = {
-  data: {
-    registerCallResponse: {
-      call_id: string;
-      access_token: string;
-    };
-  };
-};
-
-type transcriptType = {
-  role: string;
+type TranscriptEntry = {
+  role: "agent" | "user";
   content: string;
 };
+
+type TurnPhase = "idle" | "speaking" | "listening" | "processing";
 
 function Call({ interview }: InterviewProps) {
   const { createResponse } = useResponses();
   const [lastInterviewerResponse, setLastInterviewerResponse] = useState<string>("");
   const [lastUserResponse, setLastUserResponse] = useState<string>("");
   const [activeTurn, setActiveTurn] = useState<string>("");
+  const [turnPhase, setTurnPhase] = useState<TurnPhase>("idle");
+  const [micLevel, setMicLevel] = useState<number>(0);
+  const [detectedLanguage, setDetectedLanguage] = useState<string>(
+    interview.language_code || "indic-auto",
+  );
   const [Loading, setLoading] = useState(false);
   const [isStarted, setIsStarted] = useState(false);
   const [isEnded, setIsEnded] = useState(false);
@@ -73,6 +77,195 @@ function Call({ interview }: InterviewProps) {
   const [currentTimeDuration, setCurrentTimeDuration] = useState<string>("0");
 
   const lastUserResponseRef = useRef<HTMLDivElement | null>(null);
+  const recorderRef = useRef<WavMicRecorder | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const historyRef = useRef<TranscriptEntry[]>([]);
+  const callIdRef = useRef<string>("");
+  const isEndedRef = useRef<boolean>(false);
+  const timeSecondsRef = useRef<number>(0);
+
+  useEffect(() => {
+    callIdRef.current = callId;
+  }, [callId]);
+
+  useEffect(() => {
+    isEndedRef.current = isEnded;
+  }, [isEnded]);
+
+  const stopMediaPlaybackAndRecorder = useCallback(() => {
+    if (recorderRef.current) {
+      recorderRef.current.stop();
+    }
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.src = "";
+      audioRef.current = null;
+    }
+    setMicLevel(0);
+  }, []);
+
+  const beginListening = useCallback(async () => {
+    if (isEndedRef.current) {
+      return;
+    }
+    try {
+      if (!recorderRef.current) {
+        recorderRef.current = new WavMicRecorder();
+      }
+      setActiveTurn("user");
+      setTurnPhase("listening");
+      await recorderRef.current.start((level) => {
+        setMicLevel(level);
+      });
+    } catch (error) {
+      console.error("Microphone permission or start error:", error);
+      toast.error("Please allow microphone access to continue the voice interview.");
+      setTurnPhase("idle");
+    }
+  }, []);
+
+  const playInterviewerSpeech = useCallback(
+    async (text: string, langCode: string, endAfterSpeech = false) => {
+      if (isEndedRef.current && !endAfterSpeech) {
+        return;
+      }
+      setActiveTurn("agent");
+      setTurnPhase("speaking");
+      setLastInterviewerResponse(text);
+
+      try {
+        const res = await fetch("/api/gnani/tts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            text,
+            interviewerId: interview.interviewer_id ? Number(interview.interviewer_id) : undefined,
+            languageCode: langCode,
+          }),
+        });
+
+        if (!res.ok) {
+          throw new Error(`TTS failed with status ${res.status}`);
+        }
+
+        const blob = await res.blob();
+        const objectUrl = URL.createObjectURL(blob);
+        const audio = new Audio(objectUrl);
+        audioRef.current = audio;
+
+        await new Promise<void>((resolve) => {
+          audio.onended = () => {
+            URL.revokeObjectURL(objectUrl);
+            resolve();
+          };
+          audio.onerror = () => {
+            URL.revokeObjectURL(objectUrl);
+            resolve();
+          };
+          audio.play().catch(() => {
+            URL.revokeObjectURL(objectUrl);
+            resolve();
+          });
+        });
+      } catch (error) {
+        console.error("Gnani TTS playback failed:", error);
+        toast.error("Audio playback unavailable; continuing with text.");
+      }
+
+      if (endAfterSpeech) {
+        setIsCalling(false);
+        setIsEnded(true);
+        setTurnPhase("idle");
+      } else if (!isEndedRef.current) {
+        await beginListening();
+      }
+    },
+    [beginListening, interview.interviewer_id],
+  );
+
+  const handleSubmitAnswer = async () => {
+    if (turnPhase !== "listening" || !recorderRef.current) {
+      return;
+    }
+    const wavChunks = recorderRef.current.stopChunks(25);
+    setMicLevel(0);
+
+    if (wavChunks.length === 0 || (wavChunks.length === 1 && wavChunks[0].size < 1000)) {
+      toast.warning("No speech detected. Please speak and try again.");
+      await beginListening();
+
+      return;
+    }
+
+    setTurnPhase("processing");
+
+    try {
+      const transcriptParts: string[] = [];
+      let langCode = detectedLanguage;
+
+      for (const chunk of wavChunks) {
+        const formData = new FormData();
+        formData.append("audio_file", chunk, "answer.wav");
+        formData.append("language_code", interview.language_code || "indic-auto");
+
+        const sttRes = await fetch("/api/gnani/stt", {
+          method: "POST",
+          body: formData,
+        });
+
+        if (!sttRes.ok) {
+          const errPayload = await sttRes.json().catch(() => ({}));
+          throw new Error(errPayload?.error || "Speech transcription failed");
+        }
+
+        const sttData = await sttRes.json();
+        const part = (sttData?.transcript || "").trim();
+        if (part) {
+          transcriptParts.push(part);
+        }
+        if (sttData?.detectedLanguageCode) {
+          langCode = sttData.detectedLanguageCode;
+        }
+      }
+
+      const userTranscript = transcriptParts.join(" ").trim();
+      setDetectedLanguage(langCode);
+
+      if (!userTranscript) {
+        toast.warning("Could not hear clearly. Please try answering again.");
+        await beginListening();
+
+        return;
+      }
+
+      setLastUserResponse(userTranscript);
+
+      const turnRes = await axios.post("/api/gnani/interview-turn", {
+        callId: callIdRef.current,
+        interviewId: interview.id,
+        candidateName: name || "Candidate",
+        history: historyRef.current,
+        userMessage: userTranscript,
+        detectedLanguageCode: langCode,
+        duration: timeSecondsRef.current,
+      });
+
+      const { reply, shouldEnd, updatedHistory } = turnRes.data;
+      historyRef.current = updatedHistory;
+
+      await playInterviewerSpeech(reply, langCode, Boolean(shouldEnd));
+    } catch (error) {
+      console.error("Turn processing error:", error);
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Failed to process your response. Please try speaking again.",
+      );
+      if (!isEndedRef.current) {
+        await beginListening();
+      }
+    }
+  };
 
   const handleFeedbackSubmit = async (formData: Omit<FeedbackData, "interview_id">) => {
     try {
@@ -94,7 +287,7 @@ function Call({ interview }: InterviewProps) {
     }
   };
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: scroll on update
   useEffect(() => {
     if (lastUserResponseRef.current) {
       const { current } = lastUserResponseRef;
@@ -102,83 +295,69 @@ function Call({ interview }: InterviewProps) {
     }
   }, [lastUserResponse]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
-    let intervalId: any;
-    if (isCalling) {
-      // setting time from 0 to 1 every 10 milisecond using javascript setInterval method
-      intervalId = setInterval(() => setTime(time + 1), 10);
-    }
-    setCurrentTimeDuration(String(Math.floor(time / 100)));
-    if (Number(currentTimeDuration) === Number(interviewTimeDuration) * 60) {
-      webClient.stopCall();
-      setIsEnded(true);
+    let intervalId: ReturnType<typeof setInterval> | undefined;
+    if (isCalling && !isEnded) {
+      intervalId = setInterval(() => {
+        setTime((prev) => {
+          const next = prev + 1;
+          const secs = Math.floor(next / 100);
+          timeSecondsRef.current = secs;
+          setCurrentTimeDuration(String(secs));
+          if (secs >= Number(interviewTimeDuration) * 60) {
+            stopMediaPlaybackAndRecorder();
+            setIsCalling(false);
+            setIsEnded(true);
+          }
+
+          return next;
+        });
+      }, 10);
     }
 
-    return () => clearInterval(intervalId);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isCalling, time, currentTimeDuration]);
+    return () => {
+      if (intervalId) {
+        clearInterval(intervalId);
+      }
+    };
+  }, [isCalling, isEnded, interviewTimeDuration, stopMediaPlaybackAndRecorder]);
 
   useEffect(() => {
     if (testEmail(email)) {
       setIsValidEmail(true);
+    } else {
+      setIsValidEmail(false);
     }
   }, [email]);
 
   useEffect(() => {
-    webClient.on("call_started", () => {
-      console.log("Call started");
-      setIsCalling(true);
-    });
-
-    webClient.on("call_ended", () => {
-      console.log("Call ended");
-      setIsCalling(false);
-      setIsEnded(true);
-    });
-
-    webClient.on("agent_start_talking", () => {
-      setActiveTurn("agent");
-    });
-
-    webClient.on("agent_stop_talking", () => {
-      // Optional: Add any logic when agent stops talking
-      setActiveTurn("user");
-    });
-
-    webClient.on("error", (error) => {
-      console.error("An error occurred:", error);
-      webClient.stopCall();
-      setIsEnded(true);
-      setIsCalling(false);
-    });
-
-    webClient.on("update", (update) => {
-      if (update.transcript) {
-        const transcripts: transcriptType[] = update.transcript;
-        const roleContents: { [key: string]: string } = {};
-
-        for (const transcript of transcripts) {
-          roleContents[transcript?.role] = transcript?.content;
-        }
-
-        setLastInterviewerResponse(roleContents.agent);
-        setLastUserResponse(roleContents.user);
-      }
-      //TODO: highlight the newly uttered word in the UI
-    });
-
     return () => {
-      // Clean up event listeners
-      webClient.removeAllListeners();
+      stopMediaPlaybackAndRecorder();
     };
-  }, []);
+  }, [stopMediaPlaybackAndRecorder]);
 
   const onEndCallClick = async () => {
     if (isStarted) {
       setLoading(true);
-      webClient.stopCall();
+      stopMediaPlaybackAndRecorder();
+      if (callIdRef.current && historyRef.current.length > 0) {
+        try {
+          await axios.post("/api/gnani/interview-turn", {
+            callId: callIdRef.current,
+            interviewId: interview.id,
+            candidateName: name || "Candidate",
+            history: historyRef.current,
+            detectedLanguageCode: detectedLanguage,
+            finalizeOnly: true,
+            duration: timeSecondsRef.current,
+          });
+        } catch (err) {
+          console.error("Error finalizing transcript:", err);
+        }
+      }
+      setIsCalling(false);
       setIsEnded(true);
+      setTurnPhase("idle");
       setLoading(false);
     } else {
       setIsEnded(true);
@@ -194,43 +373,62 @@ function Call({ interview }: InterviewProps) {
     };
     setLoading(true);
 
-    const oldUserEmails: string[] = (await ResponseService.getAllEmails(interview.id)).map(
-      (item) => item.email,
-    );
-    const OldUser =
-      oldUserEmails.includes(email) ||
-      (interview?.respondents && !interview?.respondents.includes(email));
-
-    if (OldUser) {
-      setIsOldUser(true);
-    } else {
-      const registerCallResponse: registerCallResponseType = await axios.post(
-        "/api/register-call",
-        { dynamic_data: data, interviewer_id: interview?.interviewer_id },
+    try {
+      const oldUserEmails: string[] = (await ResponseService.getAllEmails(interview.id)).map(
+        (item: { email: string }) => item.email,
       );
-      if (registerCallResponse.data.registerCallResponse.access_token) {
-        await webClient
-          .startCall({
-            accessToken: registerCallResponse.data.registerCallResponse.access_token,
-          })
-          .catch(console.error);
-        setIsCalling(true);
-        setIsStarted(true);
+      const OldUser =
+        (!interview?.is_anonymous && oldUserEmails.includes(email)) ||
+        (interview?.respondents &&
+          interview.respondents.length > 0 &&
+          !interview.respondents.includes(email));
 
-        setCallId(registerCallResponse?.data?.registerCallResponse?.call_id);
+      if (OldUser) {
+        setIsOldUser(true);
+        setLoading(false);
 
-        const response = await createResponse({
-          interview_id: interview.id,
-          call_id: registerCallResponse.data.registerCallResponse.call_id,
-          email: email,
-          name: name,
-        });
-      } else {
-        console.log("Failed to register call");
+        return;
       }
-    }
 
-    setLoading(false);
+      const registerRes = await axios.post("/api/register-call", {
+        dynamic_data: data,
+        interviewer_id: interview?.interviewer_id ? Number(interview.interviewer_id) : null,
+        interview_id: interview.id,
+      });
+
+      const session = registerRes.data?.registerCallResponse;
+      if (!session?.call_id) {
+        toast.error("Failed to start Gnani voice session.");
+        setLoading(false);
+
+        return;
+      }
+
+      setCallId(session.call_id);
+      callIdRef.current = session.call_id;
+
+      await createResponse({
+        interview_id: interview.id,
+        call_id: session.call_id,
+        email: email || null,
+        name: name || "Anonymous",
+      });
+
+      const greeting = session.greeting as string;
+      const langCode = (session.language_code as string) || interview.language_code || "en-IN";
+      setDetectedLanguage(langCode);
+      historyRef.current = [{ role: "agent", content: greeting }];
+
+      setIsStarted(true);
+      setIsCalling(true);
+      setLoading(false);
+
+      await playInterviewerSpeech(greeting, langCode, false);
+    } catch (error) {
+      console.error("Error starting Gnani interview:", error);
+      toast.error("Could not start interview. Please check microphone & API config.");
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -241,43 +439,56 @@ function Call({ interview }: InterviewProps) {
 
   useEffect(() => {
     const fetchInterviewer = async () => {
+      if (!interview.interviewer_id) {
+        setInterviewerImg("/interviewers/Lisa.png");
+
+        return;
+      }
       const interviewer = await InterviewerService.getInterviewer(interview.interviewer_id);
-      setInterviewerImg(interviewer.image);
+      setInterviewerImg(interviewer?.image || "/interviewers/Lisa.png");
     };
     fetchInterviewer();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [interview.interviewer_id]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: save end state once
   useEffect(() => {
-    if (isEnded) {
+    if (isEnded && callIdRef.current) {
       const updateInterview = async () => {
         await ResponseService.saveResponse(
-          { is_ended: true, tab_switch_count: tabSwitchCount },
-          callId,
+          {
+            is_ended: true,
+            tab_switch_count: tabSwitchCount,
+            duration: timeSecondsRef.current,
+          },
+          callIdRef.current,
         );
+        // Trigger Gnani Evon post-interview scoring immediately in the background
+        await axios.post("/api/get-call", { id: callIdRef.current }).catch(() => {});
       };
 
       updateInterview();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isEnded]);
+
+  const themeColor = interview.theme_color || "#4F46E5";
 
   return (
     <div className="flex justify-center items-center min-h-screen bg-gray-100">
-      {isStarted && <TabSwitchWarning />}
+      {isStarted && !isEnded && <TabSwitchWarning />}
       <div className="bg-white rounded-md md:w-[80%] w-[90%]">
-        <Card className="h-[88vh] rounded-lg border-2 border-b-4 border-r-4 border-black text-xl font-bold transition-all  md:block dark:border-white ">
+        <Card className="h-[88vh] rounded-lg border-2 border-b-4 border-r-4 border-black text-xl font-bold transition-all md:block dark:border-white flex flex-col justify-between">
           <div>
-            <div className="m-4 h-[15px] rounded-lg border-[1px]  border-black">
+            <div className="m-4 h-[15px] rounded-lg border-[1px] border-black">
               <div
-                className=" bg-indigo-600 h-[15px] rounded-lg"
+                className="bg-indigo-600 h-[15px] rounded-lg transition-all"
                 style={{
+                  backgroundColor: themeColor,
                   width: isEnded
                     ? "100%"
-                    : `${
-                        (Number(currentTimeDuration) / (Number(interviewTimeDuration) * 60)) * 100
-                      }%`,
+                    : `${Math.min(
+                        100,
+                        (Number(currentTimeDuration) / (Number(interviewTimeDuration) * 60)) * 100,
+                      )}%`,
                 }}
               />
             </div>
@@ -288,23 +499,29 @@ function Call({ interview }: InterviewProps) {
                 </CardTitle>
               )}
               {!isEnded && (
-                <div className="flex mt-2 flex-row">
-                  <AlarmClockIcon
-                    className="text-indigo-600 h-[1rem] w-[1rem] rotate-0 scale-100  dark:-rotate-90 dark:scale-0 mr-2 font-bold"
-                    style={{ color: interview.theme_color }}
-                  />
-                  <div className="text-sm font-normal">
-                    Expected duration:{" "}
-                    <span className="font-bold" style={{ color: interview.theme_color }}>
-                      {interviewTimeDuration} mins{" "}
-                    </span>
-                    or less
+                <div className="flex mt-2 flex-row items-center gap-3">
+                  <div className="flex flex-row items-center">
+                    <AlarmClockIcon
+                      className="text-indigo-600 h-[1rem] w-[1rem] mr-2 font-bold"
+                      style={{ color: themeColor }}
+                    />
+                    <div className="text-sm font-normal">
+                      Expected duration:{" "}
+                      <span className="font-bold" style={{ color: themeColor }}>
+                        {interviewTimeDuration} mins{" "}
+                      </span>
+                      or less
+                    </div>
                   </div>
+                  <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                    Gnani Voice AI ({detectedLanguage})
+                  </span>
                 </div>
               )}
             </CardHeader>
+
             {!isStarted && !isEnded && !isOldUser && (
-              <div className="w-fit min-w-[400px] max-w-[400px] mx-auto mt-2  border border-indigo-200 rounded-md p-2 m-2 bg-slate-50">
+              <div className="w-fit min-w-[400px] max-w-[420px] mx-auto mt-2 border border-indigo-200 rounded-md p-2 m-2 bg-slate-50">
                 <div>
                   {interview?.logo_url && (
                     <div className="p-1 flex justify-center">
@@ -350,8 +567,8 @@ function Call({ interview }: InterviewProps) {
                   <Button
                     className="min-w-20 h-10 rounded-lg flex flex-row justify-center mb-8"
                     style={{
-                      backgroundColor: interview.theme_color ?? "#4F46E5",
-                      color: isLightColor(interview.theme_color ?? "#4F46E5") ? "black" : "white",
+                      backgroundColor: themeColor,
+                      color: isLightColor(themeColor) ? "black" : "white",
                     }}
                     disabled={Loading || (!interview?.is_anonymous && (!isValidEmail || !name))}
                     onClick={startConversation}
@@ -359,10 +576,10 @@ function Call({ interview }: InterviewProps) {
                     {!Loading ? "Start Interview" : <MiniLoader />}
                   </Button>
                   <AlertDialog>
-                    <AlertDialogTrigger>
+                    <AlertDialogTrigger asChild>
                       <Button
                         className="bg-white border ml-2 text-black min-w-15 h-10 rounded-lg flex flex-row justify-center mb-8"
-                        style={{ borderColor: interview.theme_color }}
+                        style={{ borderColor: themeColor }}
                         disabled={Loading}
                       >
                         Exit
@@ -388,30 +605,35 @@ function Call({ interview }: InterviewProps) {
                 </div>
               </div>
             )}
+
             {isStarted && !isEnded && !isOldUser && (
               <div className="flex flex-row p-2 grow">
-                <div className="border-x-2 border-grey w-[50%] my-auto min-h-[70%]">
+                <div className="border-r-2 border-grey w-[50%] my-auto min-h-[70%]">
                   <div className="flex flex-col justify-evenly">
-                    <div
-                      className={
-                        "text-[22px] w-[80%] md:text-[26px] mt-4 min-h-[250px] mx-auto px-6"
-                      }
-                    >
+                    <div className="text-[20px] w-[85%] md:text-[22px] mt-4 min-h-[220px] max-h-[240px] overflow-y-auto mx-auto px-6 font-medium">
                       {lastInterviewerResponse}
                     </div>
-                    <div className="flex flex-col mx-auto justify-center items-center align-middle">
-                      <Image
-                        src={interviewerImg}
-                        alt="Image of the interviewer"
-                        width={120}
-                        height={120}
-                        className={`object-cover object-center mx-auto my-auto ${
-                          activeTurn === "agent"
-                            ? `border-4 border-[${interview.theme_color}] rounded-full`
-                            : ""
-                        }`}
-                      />
-                      <div className="font-semibold">Interviewer</div>
+                    <div className="flex flex-col mx-auto justify-center items-center align-middle mt-4">
+                      {interviewerImg && (
+                        <Image
+                          src={interviewerImg}
+                          alt="Image of the interviewer"
+                          width={120}
+                          height={120}
+                          className="object-cover object-center mx-auto my-auto rounded-full"
+                          style={
+                            activeTurn === "agent"
+                              ? { border: `4px solid ${themeColor}` }
+                              : undefined
+                          }
+                        />
+                      )}
+                      <div className="font-semibold mt-2 flex items-center gap-1.5">
+                        {turnPhase === "speaking" && (
+                          <Volume2 className="h-4 w-4 text-indigo-600 animate-pulse" />
+                        )}
+                        Interviewer
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -419,46 +641,86 @@ function Call({ interview }: InterviewProps) {
                 <div className="flex flex-col justify-evenly w-[50%]">
                   <div
                     ref={lastUserResponseRef}
-                    className={
-                      "text-[22px] w-[80%] md:text-[26px] mt-4 mx-auto h-[250px] px-6 overflow-y-auto"
-                    }
+                    className="text-[20px] w-[85%] md:text-[22px] mt-4 mx-auto h-[220px] px-6 overflow-y-auto font-normal text-gray-800"
                   >
-                    {lastUserResponse}
+                    {turnPhase === "listening" && !lastUserResponse ? (
+                      <span className="text-gray-400 italic text-base">
+                        Listening via Gnani Prisma... Speak your answer, then click &quot;Send
+                        Answer&quot;.
+                      </span>
+                    ) : (
+                      lastUserResponse
+                    )}
                   </div>
-                  <div className="flex flex-col mx-auto justify-center items-center align-middle">
+                  <div className="flex flex-col mx-auto justify-center items-center align-middle mt-4">
                     <Image
-                      src={"/user-icon.png"}
+                      src="/user-icon.png"
                       alt="Picture of the user"
                       width={120}
                       height={120}
-                      className={`object-cover object-center mx-auto my-auto ${
-                        activeTurn === "user"
-                          ? `border-4 border-[${interview.theme_color}] rounded-full`
-                          : ""
-                      }`}
+                      className="object-cover object-center mx-auto my-auto rounded-full"
+                      style={
+                        activeTurn === "user" ? { border: `4px solid ${themeColor}` } : undefined
+                      }
                     />
-                    <div className="font-semibold">You</div>
+                    <div className="font-semibold mt-2 flex items-center gap-2">
+                      {turnPhase === "listening" && (
+                        <Mic className="h-4 w-4 text-emerald-600 animate-pulse" />
+                      )}
+                      You
+                    </div>
+                    {turnPhase === "listening" && (
+                      <div className="w-36 h-2 bg-gray-200 rounded-full mt-2 overflow-hidden">
+                        <div
+                          className="h-full bg-emerald-500 transition-all duration-75"
+                          style={{ width: `${Math.round(micLevel * 100)}%` }}
+                        />
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
             )}
+
             {isStarted && !isEnded && !isOldUser && (
-              <div className="items-center p-2">
+              <div className="flex flex-row items-center justify-center gap-4 p-2 mt-2">
+                <Button
+                  className="bg-indigo-600 hover:bg-indigo-700 text-white h-10 px-6 flex items-center gap-2"
+                  style={{
+                    backgroundColor: themeColor,
+                    color: isLightColor(themeColor) ? "black" : "white",
+                  }}
+                  disabled={turnPhase !== "listening" || Loading}
+                  onClick={handleSubmitAnswer}
+                >
+                  {turnPhase === "processing" ? (
+                    <>
+                      <MiniLoader /> Processing...
+                    </>
+                  ) : turnPhase === "speaking" ? (
+                    "Interviewer Speaking..."
+                  ) : (
+                    <>
+                      <Send className="h-4 w-4" /> Send Answer
+                    </>
+                  )}
+                </Button>
+
                 <AlertDialog>
-                  <AlertDialogTrigger className="w-full">
+                  <AlertDialogTrigger asChild>
                     <Button
-                      className=" bg-white text-black border  border-indigo-600 h-10 mx-auto flex flex-row justify-center mb-8"
+                      className="bg-white text-black border border-indigo-600 h-10 flex flex-row justify-center"
                       disabled={Loading}
                     >
                       End Interview{" "}
-                      <XCircleIcon className="h-[1.5rem] ml-2 w-[1.5rem] rotate-0 scale-100  dark:-rotate-90 dark:scale-0 text-red" />
+                      <XCircleIcon className="h-[1.5rem] ml-2 w-[1.5rem] text-red-500" />
                     </Button>
                   </AlertDialogTrigger>
                   <AlertDialogContent>
                     <AlertDialogHeader>
                       <AlertDialogTitle>Are you sure?</AlertDialogTitle>
                       <AlertDialogDescription>
-                        This action cannot be undone. This action will end the call.
+                        This action cannot be undone. This action will end the interview.
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
@@ -478,10 +740,10 @@ function Call({ interview }: InterviewProps) {
             )}
 
             {isEnded && !isOldUser && (
-              <div className="w-fit min-w-[400px] max-w-[400px] mx-auto mt-2  border border-indigo-200 rounded-md p-2 m-2 bg-slate-50  absolute -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2">
+              <div className="w-fit min-w-[400px] max-w-[400px] mx-auto mt-2 border border-indigo-200 rounded-md p-2 m-2 bg-slate-50 absolute -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2">
                 <div>
                   <div className="p-2 font-normal text-base mb-4 whitespace-pre-line">
-                    <CheckCircleIcon className="h-[2rem] w-[2rem] mx-auto my-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0 text-indigo-500 " />
+                    <CheckCircleIcon className="h-[2rem] w-[2rem] mx-auto my-4 text-indigo-500" />
                     <p className="text-lg font-semibold text-center">
                       {isStarted
                         ? "Thank you for taking the time to participate in this interview"
@@ -495,14 +757,16 @@ function Call({ interview }: InterviewProps) {
 
                   {!isFeedbackSubmitted && (
                     <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                      <AlertDialogTrigger className="w-full flex justify-center">
-                        <Button
-                          className="bg-indigo-600 text-white h-10 mt-4 mb-4"
-                          onClick={() => setIsDialogOpen(true)}
-                        >
-                          Provide Feedback
-                        </Button>
-                      </AlertDialogTrigger>
+                      <div className="w-full flex justify-center">
+                        <AlertDialogTrigger asChild>
+                          <Button
+                            className="bg-indigo-600 text-white h-10 mt-4 mb-4"
+                            onClick={() => setIsDialogOpen(true)}
+                          >
+                            Provide Feedback
+                          </Button>
+                        </AlertDialogTrigger>
+                      </div>
                       <AlertDialogContent>
                         <FeedbackForm email={email} onSubmit={handleFeedbackSubmit} />
                       </AlertDialogContent>
@@ -511,11 +775,12 @@ function Call({ interview }: InterviewProps) {
                 </div>
               </div>
             )}
+
             {isOldUser && (
-              <div className="w-fit min-w-[400px] max-w-[400px] mx-auto mt-2  border border-indigo-200 rounded-md p-2 m-2 bg-slate-50  absolute -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2">
+              <div className="w-fit min-w-[400px] max-w-[400px] mx-auto mt-2 border border-indigo-200 rounded-md p-2 m-2 bg-slate-50 absolute -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2">
                 <div>
                   <div className="p-2 font-normal text-base mb-4 whitespace-pre-line">
-                    <CheckCircleIcon className="h-[2rem] w-[2rem] mx-auto my-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0 text-indigo-500 " />
+                    <CheckCircleIcon className="h-[2rem] w-[2rem] mx-auto my-4 text-indigo-500" />
                     <p className="text-lg font-semibold text-center">
                       You have already responded in this interview or you are not eligible to
                       respond. Thank you!
@@ -532,17 +797,17 @@ function Call({ interview }: InterviewProps) {
         </Card>
         <a
           className="flex flex-row justify-center align-middle mt-3"
-          href="https://folo-up.co/"
+          href="https://www.gnani.ai/"
           target="_blank"
           rel="noreferrer"
         >
-          <div className="text-center text-md font-semibold mr-2  ">
+          <div className="text-center text-md font-semibold mr-2">
             Powered by{" "}
             <span className="font-bold">
-              Folo<span className="text-indigo-600">Up</span>
+              Voxce<span className="text-indigo-600">Gen</span> Gnani.ai
             </span>
           </div>
-          <ArrowUpRightSquareIcon className="h-[1.5rem] w-[1.5rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0 text-indigo-500 " />
+          <ArrowUpRightSquareIcon className="h-[1.5rem] w-[1.5rem] text-indigo-500" />
         </a>
       </div>
     </div>
