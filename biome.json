@@ -7,7 +7,7 @@
   },
   "files": {
     "ignoreUnknown": false,
-    "ignore": ["node_modules", ".next", "prisma/migrations"]
+    "ignore": ["node_modules", ".next", "prisma/migrations", "FRONTEND", "public/explore"]
   },
   "formatter": {
     "enabled": true,

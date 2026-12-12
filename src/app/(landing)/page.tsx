@@ -99,10 +99,11 @@ export default function LandingPage() {
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
-                  href="/sign-up"
-                  className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-base font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+                  href="/explore"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#ec4899]/75 bg-[#060312] px-6 py-3.5 text-sm sm:text-base font-semibold tracking-wide text-[#f8fafc] shadow-[0_0_20px_rgba(236,72,153,0.28)] hover:border-[#00e5ff] hover:text-[#00e5ff] hover:shadow-[0_0_24px_rgba(0,229,255,0.35)] transition-all"
                 >
-                  Create Free Account
+                  <Sparkles className="h-4 w-4 text-[#fbbf24]" />
+                  EXPLORE HOW IT WORKS
                 </Link>
               </div>
 
