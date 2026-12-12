@@ -1,10 +1,10 @@
 "use client";
 
 import CreateInterviewerButton from "@/components/dashboard/interviewer/createInterviewerButton";
+import CreateInterviewerCard from "@/components/dashboard/interviewer/createInterviewerCard";
 import InterviewerCard from "@/components/dashboard/interviewer/interviewerCard";
 import { useInterviewers } from "@/contexts/interviewers.context";
-import { ChevronLeft } from "lucide-react";
-import { ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import React from "react";
 
 function Interviewers() {
@@ -26,13 +26,11 @@ function Interviewers() {
 
   function InterviewersLoader() {
     return (
-      <>
-        <div className="flex">
-          <div className="h-40 w-36 ml-1 mr-3 flex-none animate-pulse rounded-xl bg-gray-300" />
-          <div className="h-40 w-36 ml-1 mr-3 flex-none animate-pulse rounded-xl bg-gray-300" />
-          <div className="h-40 w-36 ml-1 mr-3 flex-none animate-pulse rounded-xl bg-gray-300" />
-        </div>
-      </>
+      <div className="flex">
+        <div className="h-40 w-36 ml-1 mr-3 flex-none animate-pulse rounded-xl bg-gray-300" />
+        <div className="h-40 w-36 ml-1 mr-3 flex-none animate-pulse rounded-xl bg-gray-300" />
+        <div className="h-40 w-36 ml-1 mr-3 flex-none animate-pulse rounded-xl bg-gray-300" />
+      </div>
     );
   }
 
@@ -42,21 +40,22 @@ function Interviewers() {
         <div className="flex flex-row mt-5">
           <div>
             <h2 className="mr-2 text-2xl font-semibold tracking-tight mt-3">Interviewers</h2>
-            <h3 className=" text-sm tracking-tight text-gray-600 font-medium ">
-              Get to know them by clicking the profile.
+            <h3 className="text-sm tracking-tight text-gray-600 font-medium">
+              Powered by Gnani Timbre TTS &amp; Voice Cloning. Click a profile to inspect.
             </h3>
           </div>
         </div>
-        <div className="relative flex items-center mt-2 ">
+        <div className="relative flex items-center mt-4">
           <div
             id="slider"
-            className=" h-44 pt-2 overflow-x-scroll scroll whitespace-nowrap scroll-smooth scrollbar-hide w-[40rem]"
+            className="h-44 pt-2 overflow-x-scroll scroll whitespace-nowrap scroll-smooth scrollbar-hide w-[44rem] flex items-center"
           >
-            {interviewers.length === 0 ? <CreateInterviewerButton /> : <></>}
+            {interviewers.length === 0 && !interviewersLoading ? <CreateInterviewerButton /> : null}
+            <CreateInterviewerCard />
             {!interviewersLoading ? (
               <>
                 {interviewers.map((interviewer) => (
-                  <InterviewerCard key={interviewer.id} interviewer={interviewer} />
+                  <InterviewerCard key={String(interviewer.id)} interviewer={interviewer} />
                 ))}
               </>
             ) : (
@@ -76,9 +75,7 @@ function Interviewers() {
                 onClick={() => slideLeft()}
               />
             </div>
-          ) : (
-            <></>
-          )}
+          ) : null}
         </div>
       </div>
     </main>

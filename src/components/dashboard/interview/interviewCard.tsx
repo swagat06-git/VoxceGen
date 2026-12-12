@@ -4,8 +4,7 @@ import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { InterviewerService } from "@/services/interviewers.service";
 import { ResponseService } from "@/services/responses.service";
 import axios from "axios";
-import { ArrowUpRight, Copy } from "lucide-react";
-import { CopyCheck } from "lucide-react";
+import { ArrowUpRight, Copy, CopyCheck } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -18,7 +17,7 @@ interface Props {
   readableSlug: string;
 }
 
-const base_url = process.env.NEXT_PUBLIC_LIVE_URL;
+const base_url = process.env.NEXT_PUBLIC_LIVE_URL || "localhost:3000";
 
 function InterviewCard({ name, interviewerId, id, url, readableSlug }: Props) {
   const [copied, setCopied] = useState(false);
@@ -26,17 +25,16 @@ function InterviewCard({ name, interviewerId, id, url, readableSlug }: Props) {
   const [isFetching, setIsFetching] = useState(false);
   const [img, setImg] = useState("");
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: run on mount
   useEffect(() => {
     const fetchInterviewer = async () => {
       const interviewer = await InterviewerService.getInterviewer(interviewerId);
-      setImg(interviewer.image);
+      setImg(interviewer?.image || "/interviewers/Lisa.png");
     };
     fetchInterviewer();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  // biome-ignore lint/correctness/useExhaustiveDependencies: run on mount
   useEffect(() => {
     const fetchResponses = async () => {
       try {
@@ -70,33 +68,38 @@ function InterviewCard({ name, interviewerId, id, url, readableSlug }: Props) {
     };
 
     fetchResponses();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const protocol = base_url.includes("localhost") ? "http" : "https";
+  const cleanBase = base_url.replace(/^https?:\/\//, "");
+  const fullShareUrl = readableSlug
+    ? `${protocol}://${cleanBase}/call/${readableSlug}`
+    : url?.startsWith("http")
+      ? url
+      : `${protocol}://${cleanBase}/call/${id}`;
+
   const copyToClipboard = () => {
-    navigator.clipboard
-      .writeText(readableSlug ? `${base_url}/call/${readableSlug}` : (url as string))
-      .then(
-        () => {
-          setCopied(true);
-          toast.success("The link to your interview has been copied to your clipboard.", {
-            position: "bottom-right",
-            duration: 3000,
-          });
-          setTimeout(() => {
-            setCopied(false);
-          }, 2000);
-        },
-        (err) => {
-          console.log("failed to copy", err.mesage);
-        },
-      );
+    navigator.clipboard.writeText(fullShareUrl).then(
+      () => {
+        setCopied(true);
+        toast.success("The link to your interview has been copied to your clipboard.", {
+          position: "bottom-right",
+          duration: 3000,
+        });
+        setTimeout(() => {
+          setCopied(false);
+        }, 2000);
+      },
+      (err) => {
+        console.log("failed to copy", err?.message);
+      },
+    );
   };
 
   const handleJumpToInterview = (event: React.MouseEvent) => {
     event.stopPropagation();
     event.preventDefault();
-    const interviewUrl = readableSlug ? `/call/${readableSlug}` : `/call/${url}`;
+    const interviewUrl = readableSlug ? `/call/${readableSlug}` : `/call/${id}`;
     window.open(interviewUrl, "_blank");
   };
 
@@ -122,13 +125,15 @@ function InterviewCard({ name, interviewerId, id, url, readableSlug }: Props) {
           </div>
           <div className="flex flex-row items-center mx-4 ">
             <div className="w-full overflow-hidden">
-              <Image
-                src={img}
-                alt="Picture of the interviewer"
-                width={70}
-                height={70}
-                className="object-cover object-center"
-              />
+              {img && (
+                <Image
+                  src={img}
+                  alt="Picture of the interviewer"
+                  width={70}
+                  height={70}
+                  className="object-cover object-center"
+                />
+              )}
             </div>
             <div className="text-black text-sm font-semibold mt-2 mr-2 whitespace-nowrap">
               Responses: <span className="font-normal">{responseCount?.toString() || 0}</span>

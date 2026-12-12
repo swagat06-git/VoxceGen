@@ -123,7 +123,7 @@ function Interviews() {
                     <div className="grid grid-cols-2 gap-2">
                       <div className="flex justify-center items-center">
                         <Image
-                          src={"/premium-plan-icon.png"}
+                          src={"/Premium-Plan-Icon.png"}
                           alt="Graphic"
                           width={299}
                           height={300}

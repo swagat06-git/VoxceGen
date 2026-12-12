@@ -21,6 +21,7 @@ const CreateEmptyInterviewData = (): InterviewBase => ({
   questions: [],
   description: "",
   response_count: BigInt(0),
+  language_code: "indic-auto",
 });
 
 function CreateInterviewModal({ open, setOpen }: Props) {
@@ -32,13 +33,11 @@ function CreateInterviewModal({ open, setOpen }: Props) {
   const [isUploaded, setIsUploaded] = useState(false);
   const [fileName, setFileName] = useState("");
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: Need to check
-  useEffect(() => {
-    if (loading === true) {
-      setLoading(false);
-      setProceed(true);
-    }
-  }, [interviewData, loading]);
+  const handleInterviewDataReady = (updatedData: InterviewBase) => {
+    setInterviewData(updatedData);
+    setLoading(false);
+    setProceed(true);
+  };
 
   useEffect(() => {
     if (!open) {
@@ -49,7 +48,6 @@ function CreateInterviewModal({ open, setOpen }: Props) {
       setIsUploaded(false);
       setFileName("");
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   return (
@@ -63,7 +61,7 @@ function CreateInterviewModal({ open, setOpen }: Props) {
           open={open}
           setLoading={setLoading}
           interviewData={interviewData}
-          setInterviewData={setInterviewData}
+          setInterviewData={handleInterviewDataReady}
           // Below for File Upload
           isUploaded={isUploaded}
           setIsUploaded={setIsUploaded}

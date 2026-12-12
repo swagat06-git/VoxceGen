@@ -5,12 +5,14 @@ import { CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { useInterviewers } from "@/contexts/interviewers.context";
+import { GNANI_LANGUAGES } from "@/lib/gnani-config";
 import type { InterviewBase, Question } from "@/types/interview";
 import type { Interviewer } from "@/types/interviewer";
 import axios from "axios";
 import { ChevronLeft, ChevronRight, Info } from "lucide-react";
 import Image from "next/image";
 import React, { useState, useEffect } from "react";
+import { toast } from "sonner";
 import { v4 as uuidv4 } from "uuid";
 import FileUpload from "../fileUpload";
 
@@ -48,6 +50,7 @@ function DetailsPopup({
     interviewData.question_count === 0 ? "" : String(interviewData.question_count),
   );
   const [duration, setDuration] = useState(interviewData.time_duration);
+  const [languageCode, setLanguageCode] = useState(interviewData.language_code || "indic-auto");
   const [uploadedDocumentContext, setUploadedDocumentContext] = useState("");
 
   const slideLeft = (id: string, value: number) => {
@@ -67,35 +70,49 @@ function DetailsPopup({
   const onGenrateQuestions = async () => {
     setLoading(true);
 
-    const data = {
-      name: name.trim(),
-      objective: objective.trim(),
-      number: numQuestions,
-      context: uploadedDocumentContext,
-    };
+    try {
+      const data = {
+        name: name.trim(),
+        objective: objective.trim(),
+        number: numQuestions,
+        context: uploadedDocumentContext,
+      };
 
-    const generatedQuestions = (await axios.post("/api/generate-interview-questions", data)) as any;
+      const generatedQuestions = (await axios.post(
+        "/api/generate-interview-questions",
+        data,
+      )) as any;
 
-    const generatedQuestionsResponse = JSON.parse(generatedQuestions?.data?.response);
+      const generatedQuestionsResponse = JSON.parse(generatedQuestions?.data?.response || "{}");
+      const rawQuestions = Array.isArray(generatedQuestionsResponse.questions)
+        ? generatedQuestionsResponse.questions
+        : [];
 
-    const updatedQuestions = generatedQuestionsResponse.questions.map((question: Question) => ({
-      id: uuidv4(),
-      question: question.question.trim(),
-      follow_up_count: 1,
-    }));
+      const updatedQuestions = rawQuestions.map((question: Question) => ({
+        id: uuidv4(),
+        question: (question.question || "").trim(),
+        follow_up_count: 1,
+      }));
 
-    const updatedInterviewData = {
-      ...interviewData,
-      name: name.trim(),
-      objective: objective.trim(),
-      questions: updatedQuestions,
-      interviewer_id: selectedInterviewer,
-      question_count: Number(numQuestions),
-      time_duration: duration,
-      description: generatedQuestionsResponse.description,
-      is_anonymous: isAnonymous,
-    };
-    setInterviewData(updatedInterviewData);
+      const updatedInterviewData = {
+        ...interviewData,
+        name: name.trim(),
+        objective: objective.trim(),
+        questions: updatedQuestions,
+        interviewer_id: selectedInterviewer,
+        question_count: Number(numQuestions),
+        time_duration: duration,
+        description: (generatedQuestionsResponse.description || "").trim(),
+        is_anonymous: isAnonymous,
+        language_code: languageCode,
+      };
+      setInterviewData(updatedInterviewData);
+    } catch (error) {
+      console.error("Failed to generate questions:", error);
+      toast.error("Failed to generate interview questions. Please try again.");
+      setLoading(false);
+      setIsClicked(false);
+    }
   };
 
   const onManual = () => {
@@ -111,6 +128,7 @@ function DetailsPopup({
       time_duration: String(duration),
       description: "",
       is_anonymous: isAnonymous,
+      language_code: languageCode,
     };
     setInterviewData(updatedInterviewData);
   };
@@ -123,6 +141,7 @@ function DetailsPopup({
       setIsAnonymous(false);
       setNumQuestions("");
       setDuration("");
+      setLanguageCode("indic-auto");
       setIsClicked(false);
     }
   }, [open]);
@@ -149,10 +168,10 @@ function DetailsPopup({
               id="slider-3"
               className=" h-36 pt-1 overflow-x-scroll scroll whitespace-nowrap scroll-smooth scrollbar-hide w-[27.5rem]"
             >
-              {interviewers.map((item, key) => (
+              {interviewers.map((item) => (
                 <div
                   className=" p-0 inline-block cursor-pointer ml-1 mr-5 rounded-xl shrink-0 overflow-hidden"
-                  key={item.id}
+                  key={String(item.id)}
                 >
                   <button
                     type="button"
@@ -168,7 +187,9 @@ function DetailsPopup({
                   <button
                     type="button"
                     className={`w-[96px] overflow-hidden rounded-full ${
-                      selectedInterviewer === item.id ? "border-4 border-indigo-600" : ""
+                      String(selectedInterviewer) === String(item.id)
+                        ? "border-4 border-indigo-600"
+                        : ""
                     }`}
                     onClick={() => setSelectedInterviewer(item.id)}
                   >
@@ -279,6 +300,20 @@ function DetailsPopup({
               />
             </div>
           </div>
+          <div className="flex flex-row items-center w-full mt-3">
+            <h3 className="text-sm font-medium">Language (Gnani AI):</h3>
+            <select
+              value={languageCode}
+              onChange={(e) => setLanguageCode(e.target.value)}
+              className="border rounded-md px-2 py-1 text-sm ml-3 border-gray-300 flex-1"
+            >
+              {GNANI_LANGUAGES.map((lang) => (
+                <option key={lang.code} value={lang.code}>
+                  {lang.label}
+                </option>
+              ))}
+            </select>
+          </div>
           <div className="flex flex-row w-full justify-center items-center space-x-24 mt-5">
             <Button
               disabled={
@@ -287,7 +322,7 @@ function DetailsPopup({
                   objective &&
                   numQuestions &&
                   duration &&
-                  selectedInterviewer !== BigInt(0)
+                  String(selectedInterviewer) !== "0"
                 ) || isClicked
               }
               className="bg-indigo-600 hover:bg-indigo-800  w-40"
@@ -305,7 +340,7 @@ function DetailsPopup({
                   objective &&
                   numQuestions &&
                   duration &&
-                  selectedInterviewer !== BigInt(0)
+                  String(selectedInterviewer) !== "0"
                 ) || isClicked
               }
               className="bg-indigo-600 w-40 hover:bg-indigo-800"

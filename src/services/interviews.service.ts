@@ -1,28 +1,19 @@
-import { supabase } from "@/lib/supabase";
-
-const normalizeInterviewPayload = (payload: any) => {
-  const id = payload?.interviewer_id;
-  if (id === undefined || id === null) {
-    return payload;
-  }
-  if (String(id) === "0") {
-    return { ...payload, interviewer_id: null };
-  }
-
-  return payload;
-};
+import axios from "axios";
 
 const getAllInterviews = async (userId: string, organizationId: string) => {
   try {
-    const { data: clientData, error: clientError } = await supabase
-      .from("interview")
-      .select("*")
-      .or(`organization_id.eq.${organizationId},user_id.eq.${userId}`)
-      .order("created_at", { ascending: false });
+    const params = new URLSearchParams();
+    if (userId) {
+      params.set("userId", userId);
+    }
+    if (organizationId) {
+      params.set("organizationId", organizationId);
+    }
+    const res = await axios.get(`/api/db/interviews?${params.toString()}`);
 
-    return [...(clientData || [])];
+    return res.data?.data || [];
   } catch (error) {
-    console.log(error);
+    console.error("getAllInterviews failed:", error);
 
     return [];
   }
@@ -30,85 +21,74 @@ const getAllInterviews = async (userId: string, organizationId: string) => {
 
 const getInterviewById = async (id: string) => {
   try {
-    const { data, error } = await supabase
-      .from("interview")
-      .select("*")
-      .or(`id.eq.${id},readable_slug.eq.${id}`);
+    const res = await axios.get(`/api/db/interviews?id=${encodeURIComponent(id)}`);
 
-    return data ? data[0] : null;
+    return res.data?.data ?? null;
   } catch (error) {
-    console.log(error);
+    console.error("getInterviewById failed:", error);
 
-    return [];
+    return null;
   }
 };
 
 const updateInterview = async (payload: any, id: string) => {
-  const normalizedPayload = normalizeInterviewPayload(payload);
-  const { error, data } = await supabase
-    .from("interview")
-    .update({ ...normalizedPayload })
-    .eq("id", id);
-  if (error) {
-    console.log(error);
+  try {
+    const res = await axios.patch("/api/db/interviews", { payload, id });
 
-    return [];
+    return res.data?.data ?? null;
+  } catch (error) {
+    console.error("updateInterview failed:", error);
+
+    return null;
   }
-
-  return data;
 };
 
 const deleteInterview = async (id: string) => {
-  const { error, data } = await supabase.from("interview").delete().eq("id", id);
-  if (error) {
-    console.log(error);
+  try {
+    const res = await axios.delete(`/api/db/interviews?id=${encodeURIComponent(id)}`);
 
-    return [];
+    return res.data?.data ?? null;
+  } catch (error) {
+    console.error("deleteInterview failed:", error);
+
+    return null;
   }
-
-  return data;
 };
 
 const getAllRespondents = async (interviewId: string) => {
   try {
-    const { data, error } = await supabase
-      .from("interview")
-      .select("respondents")
-      .eq("interview_id", interviewId);
+    const res = await axios.get(
+      `/api/db/interviews?id=${encodeURIComponent(interviewId)}&mode=respondents`,
+    );
 
-    return data || [];
+    return res.data?.data || [];
   } catch (error) {
-    console.log(error);
+    console.error("getAllRespondents failed:", error);
 
     return [];
   }
 };
 
 const createInterview = async (payload: any) => {
-  const normalizedPayload = normalizeInterviewPayload(payload);
-  const { error, data } = await supabase.from("interview").insert({ ...normalizedPayload });
-  if (error) {
-    console.log(error);
+  try {
+    const res = await axios.post("/api/db/interviews", payload);
 
-    return [];
+    return res.data?.data ?? null;
+  } catch (error) {
+    console.error("createInterview failed:", error);
+
+    return null;
   }
-
-  return data;
 };
 
 const deactivateInterviewsByOrgId = async (organizationId: string) => {
   try {
-    const { error } = await supabase
-      .from("interview")
-      .update({ is_active: false })
-      .eq("organization_id", organizationId)
-      .eq("is_active", true); // Optional: only update if currently active
-
-    if (error) {
-      console.error("Failed to deactivate interviews:", error);
-    }
+    await axios.post("/api/db/interviews", {
+      action: "deactivateOrg",
+      organizationId,
+    });
   } catch (error) {
-    console.error("Unexpected error disabling interviews:", error);
+    console.error("deactivateInterviewsByOrgId failed:", error);
   }
 };
 
