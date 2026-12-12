@@ -186,22 +186,30 @@ function DetailsPopup({
                   </button>
                   <button
                     type="button"
-                    className={`w-[96px] overflow-hidden rounded-full ${
+                    className={`w-[96px] h-[96px] overflow-hidden rounded-full bg-slate-100 ${
                       String(selectedInterviewer) === String(item.id)
                         ? "border-4 border-indigo-600"
                         : ""
                     }`}
                     onClick={() => setSelectedInterviewer(item.id)}
                   >
-                    <Image
-                      src={item.image}
-                      alt="Picture of the interviewer"
-                      width={70}
-                      height={70}
-                      className="w-full h-full object-cover"
-                    />
+                    {item.image ? (
+                      <Image
+                        src={item.image}
+                        alt="Picture of the interviewer"
+                        width={70}
+                        height={70}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <span className="text-xl font-semibold text-indigo-600">
+                        {item.name?.[0] || "I"}
+                      </span>
+                    )}
                   </button>
-                  <CardTitle className="mt-0 text-xs text-center">{item.name}</CardTitle>
+                  <CardTitle className="mt-0 text-xs text-center whitespace-normal max-w-[96px] truncate">
+                    {item.name}
+                  </CardTitle>
                 </div>
               ))}
             </div>

@@ -20,16 +20,24 @@ const interviewerCard = ({ interviewer }: Props) => {
         onClick={() => setOpen(true)}
       >
         <CardContent className="p-0">
-          <div className="w-full h-28 overflow-hidden">
-            <Image
-              src={interviewer.image}
-              alt="Picture of the interviewer"
-              width={200}
-              height={40}
-              className="w-full h-full object-cover object-center"
-            />
+          <div className="w-full h-28 overflow-hidden bg-slate-100">
+            {interviewer.image ? (
+              <Image
+                src={interviewer.image}
+                alt="Picture of the interviewer"
+                width={200}
+                height={40}
+                className="w-full h-full object-cover object-center"
+              />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center text-2xl font-semibold text-indigo-600">
+                {interviewer.name?.[0] || "I"}
+              </div>
+            )}
           </div>
-          <CardTitle className="mt-3 text-base text-center">{interviewer.name}</CardTitle>
+          <CardTitle className="mt-3 px-2 text-base text-center whitespace-normal truncate">
+            {interviewer.name}
+          </CardTitle>
         </CardContent>
       </Card>
       <Modal
