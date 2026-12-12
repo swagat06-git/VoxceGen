@@ -311,7 +311,7 @@ function SummaryInfo({ responses, interview }: SummaryProps) {
           </div>
         </div>
       ) : (
-        <div className="w-[85%] h-[60%] flex flex-col items-center justify-center">
+        <div className="w-full md:w-[85%] px-4 h-[60%] flex flex-col items-center justify-center">
           <div className="flex flex-col items-center">
             <Image src="/No-Responses.png" alt="logo" width={270} height={270} />
             <p className="text-center text-sm mt-0">Please share with your intended respondents</p>
