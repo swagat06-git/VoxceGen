@@ -28,6 +28,9 @@ export const INTERVIEWERS = {
     description:
       "Hi! I'm Lisa, an enthusiastic and empathetic interviewer who loves to explore. With a perfect balance of empathy and rapport, I delve deep into conversations while maintaining a steady pace. Let's embark on this journey together and uncover meaningful insights!",
     audio: "Lisa.wav",
+    voice_id: "Shivani",
+    language_code: "en-IN",
+    agent_id: "gnani-timbre-shivani",
   },
   BOB: {
     name: "Empathetic Bob",
@@ -39,5 +42,8 @@ export const INTERVIEWERS = {
     description:
       "Hi! I'm Bob, your go-to empathetic interviewer. I excel at understanding and connecting with people on a deeper level, ensuring every conversation is insightful and meaningful. With a focus on empathy, I'm here to listen and learn from you. Let's create a genuine connection!",
     audio: "Bob.wav",
+    voice_id: "Devansh",
+    language_code: "en-IN",
+    agent_id: "gnani-timbre-devansh",
   },
 };
