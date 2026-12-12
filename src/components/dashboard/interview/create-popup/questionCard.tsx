@@ -20,10 +20,10 @@ const questionCard = ({
   return (
     <>
       <Card className=" shadow-md mb-5 pb-3 ">
-        <CardContent className="p-2 mx-5">
-          <div className="flex flex-row justify-between mt-3 items-baseline ">
+        <CardContent className="p-2 mx-2 sm:mx-5">
+          <div className="flex flex-wrap flex-row justify-between gap-2 mt-3 items-baseline ">
             <CardTitle className="text-lg">Question {questionNumber}</CardTitle>
-            <div className="flex flex-row items-start space-x-1">
+            <div className="flex flex-wrap flex-row items-center gap-1">
               <h3 className="text-base font-semibold mr-2">Depth Level: </h3>
               <TooltipProvider>
                 <Tooltip>
@@ -114,12 +114,14 @@ const questionCard = ({
                 })
               }
             />
-            <Trash2
-              className="cursor-pointer ml-3"
-              color="red"
-              size={24}
+            <button
+              type="button"
+              aria-label="Delete question"
+              className="ml-3 p-1 rounded hover:bg-red-50"
               onClick={() => onDelete(questionData.id)}
-            />
+            >
+              <Trash2 color="red" size={24} />
+            </button>
           </div>
         </CardContent>
       </Card>
