@@ -31,6 +31,10 @@ export async function POST(req: Request) {
       duration?: number;
     };
 
+    if (!interviewId || typeof interviewId !== "string") {
+      return NextResponse.json({ error: "interviewId is required" }, { status: 400 });
+    }
+
     const interview = await dbInterviews.getInterviewById(interviewId);
     if (!interview) {
       return NextResponse.json({ error: "Interview not found" }, { status: 404 });
