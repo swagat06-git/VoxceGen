@@ -39,8 +39,10 @@ function Interviewers() {
       <div className="flex flex-col items-left">
         <div className="flex flex-row mt-5">
           <div>
-            <h2 className="mr-2 text-2xl font-semibold tracking-tight mt-3">Interviewers</h2>
-            <h3 className="text-sm tracking-tight text-gray-600 font-medium">
+            <h2 className="mr-2 text-2xl font-semibold tracking-tight mt-3 text-[#0a2540]">
+              Interviewers
+            </h2>
+            <h3 className="text-sm tracking-tight text-[#425466] font-medium">
               Powered by Gnani Timbre TTS &amp; Voice Cloning. Click a profile to inspect.
             </h3>
           </div>

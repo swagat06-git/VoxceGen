@@ -158,7 +158,7 @@ function CallInfo({ call_id, onDeleteResponse, onCandidateStatusChange }: CallPr
         </div>
       ) : (
         <>
-          <div className="bg-slate-200 rounded-2xl min-h-[120px] p-4 px-5 y-3">
+          <div className="bg-[#f6f9fc] border border-[#e3e8ee] rounded-2xl min-h-[120px] p-4 px-5 y-3">
             <div className="flex flex-col justify-between bt-2">
               {/* <p className="font-semibold my-2 ml-2">
                 Response Analysis and Insights
@@ -167,7 +167,7 @@ function CallInfo({ call_id, onDeleteResponse, onCandidateStatusChange }: CallPr
                 <div className="flex justify-between items-center pb-4 pr-2">
                   <button
                     type="button"
-                    className="inline-flex items-center text-indigo-600 hover:cursor-pointer"
+                    className="inline-flex items-center text-[#635bff] hover:text-[#4f46e5] hover:cursor-pointer"
                     onClick={() => {
                       router.push(`/interviews/${interviewId}`);
                     }}

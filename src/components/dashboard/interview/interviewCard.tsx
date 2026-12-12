@@ -115,10 +115,10 @@ function InterviewCard({ name, interviewerId, id, url, readableSlug }: Props) {
         cursor: isFetching ? "default" : "pointer",
       }}
     >
-      <Card className="relative p-0 mt-4 inline-block cursor-pointer h-60 w-56 ml-1 mr-3 rounded-xl shrink-0 overflow-hidden shadow-md">
+      <Card className="relative p-0 mt-4 inline-block cursor-pointer h-60 w-56 ml-1 mr-3 rounded-xl shrink-0 overflow-hidden border border-[#e3e8ee] bg-white shadow-sm hover:border-[#635bff]/50 hover:shadow-md transition-all">
         <CardContent className={`p-0 ${isFetching ? "opacity-60" : ""}`}>
-          <div className="w-full h-40 overflow-hidden bg-indigo-600 flex items-center text-center">
-            <CardTitle className="w-full mt-3 mx-2 text-white text-lg">
+          <div className="w-full h-40 overflow-hidden bg-gradient-to-br from-[#4f46e5] via-[#635bff] to-[#7c5cff] flex items-center text-center">
+            <CardTitle className="w-full mt-3 mx-2 text-white text-lg break-words">
               {name}
               {isFetching && (
                 <div className="z-100 mt-[-5px]">
@@ -139,21 +139,22 @@ function InterviewCard({ name, interviewerId, id, url, readableSlug }: Props) {
                 />
               )}
             </div>
-            <div className="text-black text-sm font-semibold mt-2 mr-2 whitespace-nowrap">
-              Responses: <span className="font-normal">{responseCount?.toString() || 0}</span>
+            <div className="text-[#0a2540] text-sm font-semibold mt-2 mr-2 whitespace-nowrap">
+              Responses:{" "}
+              <span className="font-normal text-[#425466]">{responseCount?.toString() || 0}</span>
             </div>
           </div>
           <div className="absolute top-2 right-2 flex gap-1">
             <Button
-              className="text-xs text-indigo-600 px-1 h-6"
+              className="text-xs text-[#635bff] bg-white/95 hover:bg-white px-1 h-6"
               variant={"secondary"}
               onClick={handleJumpToInterview}
             >
               <ArrowUpRight size={16} />
             </Button>
             <Button
-              className={`text-xs text-indigo-600 px-1 h-6  ${
-                copied ? "bg-indigo-300 text-white" : ""
+              className={`text-xs px-1 h-6 ${
+                copied ? "bg-[#0a2540] text-white" : "text-[#635bff] bg-white/95 hover:bg-white"
               }`}
               variant={"secondary"}
               onClick={(event) => {

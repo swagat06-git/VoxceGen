@@ -158,47 +158,49 @@ function SummaryInfo({ responses, interview }: SummaryProps) {
   return (
     <div className="min-h-screen md:h-screen z-[10] mx-2 pb-16 md:pb-0">
       {responses.length > 0 ? (
-        <div className="bg-slate-200 rounded-2xl min-h-[120px] p-2 ">
+        <div className="bg-[#f6f9fc] border border-[#e3e8ee] rounded-2xl min-h-[120px] p-2 sm:p-3">
           <div className="flex flex-wrap flex-row gap-2 justify-between items-center mx-2">
             <div className="flex flex-row gap-2 items-center">
-              <p className="font-semibold my-2">Overall Analysis</p>
+              <p className="font-semibold my-2 text-[#0a2540]">Overall Analysis</p>
             </div>
-            <p className="text-sm">
-              Interviewer used: <span className="font-medium">{interviewer?.name}</span>
+            <p className="text-sm text-[#425466]">
+              Interviewer used:{" "}
+              <span className="font-medium text-[#0a2540]">{interviewer?.name}</span>
             </p>
           </div>
-          <p className="my-3 ml-2 text-sm">
-            Interview Description: <span className="font-medium">{interview?.description}</span>
+          <p className="my-3 ml-2 text-sm text-[#425466]">
+            Interview Description:{" "}
+            <span className="font-medium text-[#0a2540]">{interview?.description}</span>
           </p>
-          <div className="flex flex-col gap-1 my-2 mt-4 mx-2 p-2 sm:p-4 rounded-2xl bg-slate-50 shadow-md">
+          <div className="flex flex-col gap-1 my-2 mt-4 mx-2 p-2 sm:p-4 rounded-2xl bg-white border border-[#e3e8ee] shadow-sm">
             <ScrollArea className="h-[250px]">
               <DataTable data={tableData} interviewId={interview?.id || ""} />
             </ScrollArea>
           </div>
           <div className="flex flex-col lg:flex-row flex-wrap gap-1 my-2 justify-center items-center lg:items-start">
             <div className="flex flex-col">
-              <div className="flex flex-col gap-1 my-2 mt-4 mx-2 p-3 rounded-2xl bg-slate-50 shadow-md max-w-[400px]">
-                <div className="flex flex-row items-center justify-center gap-1 font-semibold mb-1 text-[15px]">
+              <div className="flex flex-col gap-1 my-2 mt-4 mx-2 p-3 rounded-2xl bg-white border border-[#e3e8ee] shadow-sm max-w-[400px]">
+                <div className="flex flex-row items-center justify-center gap-1 font-semibold mb-1 text-[15px] text-[#0a2540]">
                   Average Duration
                   <InfoTooltip content="Average time users took to complete an interview" />
                 </div>
                 <div className="flex items-center justify-center">
-                  <p className="text-2xl font-semibold text-indigo-600 w-fit p-1 px-2 bg-indigo-100 rounded-md">
+                  <p className="text-2xl font-semibold text-[#635bff] w-fit p-1 px-2.5 bg-[#635bff]/10 rounded-md">
                     {convertSecondstoMMSS(totalDuration / responses.length)}
                   </p>
                 </div>
               </div>
-              <div className="flex flex-col items-center justify-center gap-1 mx-2 p-3 rounded-2xl bg-slate-50 shadow-md max-w-[360px]">
-                <div className="flex flex-row gap-1 font-semibold mb-1 text-[15px] mx-auto text-center">
+              <div className="flex flex-col items-center justify-center gap-1 mx-2 p-3 rounded-2xl bg-white border border-[#e3e8ee] shadow-sm max-w-[360px]">
+                <div className="flex flex-row gap-1 font-semibold mb-1 text-[15px] mx-auto text-center text-[#0a2540]">
                   Interview Completion Rate
                   <InfoTooltip content="Percentage of interviews completed successfully" />
                 </div>
-                <p className="w-fit text-2xl font-semibold text-indigo-600  p-1 px-2 bg-indigo-100 rounded-md">
+                <p className="w-fit text-2xl font-semibold text-[#635bff] p-1 px-2.5 bg-[#635bff]/10 rounded-md">
                   {Math.round((completedInterviews / responses.length) * 10000) / 100}%
                 </p>
               </div>
             </div>
-            <div className="flex flex-col gap-1 my-2 mt-4 mx-2 p-4 rounded-2xl bg-slate-50 shadow-md max-w-[360px]">
+            <div className="flex flex-col gap-1 my-2 mt-4 mx-2 p-4 rounded-2xl bg-white border border-[#e3e8ee] shadow-sm max-w-[360px]">
               <div className="flex flex-row gap-2 text-[15px] font-bold mb-3 mx-auto">
                 <SmileIcon />
                 Candidate Sentiment
@@ -244,7 +246,7 @@ function SummaryInfo({ responses, interview }: SummaryProps) {
                 height={120}
               />
             </div>
-            <div className="flex flex-col gap-1 my-2 mt-4 mx-2 p-4 rounded-2xl bg-slate-50 shadow-md">
+            <div className="flex flex-col gap-1 my-2 mt-4 mx-2 p-4 rounded-2xl bg-white border border-[#e3e8ee] shadow-sm">
               <div className="flex flex-row gap-2 text-[15px] font-bold mx-auto mb-1">
                 <UserCircleIcon />
                 Candidate Status
