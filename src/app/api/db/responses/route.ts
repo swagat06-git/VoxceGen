@@ -64,6 +64,9 @@ export async function POST(req: Request) {
 export async function PATCH(req: Request) {
   try {
     const body = await req.json();
+    if (!body?.call_id || !body?.payload) {
+      return NextResponse.json({ error: "Missing call_id or payload" }, { status: 400 });
+    }
     const updated = await dbResponses.saveResponse(body.payload, body.call_id);
 
     return NextResponse.json({ data: updated });
