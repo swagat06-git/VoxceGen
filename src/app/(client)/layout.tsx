@@ -21,7 +21,7 @@ const metadata = {
     siteName: "VoxceGen Gnani.ai",
     images: [
       {
-        url: "/FoloUp.png",
+        url: "/Loading-Time.png",
         width: 800,
         height: 600,
       },
