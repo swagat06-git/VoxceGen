@@ -1,47 +1,39 @@
-import { supabase } from "@/lib/supabase";
+import axios from "axios";
 
 const createResponse = async (payload: any) => {
-  const { error, data } = await supabase
-    .from("response")
-    .insert({ ...payload })
-    .select("id");
+  try {
+    const res = await axios.post("/api/db/responses", payload);
 
-  if (error) {
-    console.log(error);
+    return res.data?.data ?? null;
+  } catch (error) {
+    console.error("createResponse failed:", error);
 
-    return [];
+    return null;
   }
-
-  return data[0]?.id;
 };
 
 const saveResponse = async (payload: any, call_id: string) => {
-  const { error, data } = await supabase
-    .from("response")
-    .update({ ...payload })
-    .eq("call_id", call_id);
-  if (error) {
-    console.log(error);
-
-    return [];
+  if (!call_id) {
+    return null;
   }
+  try {
+    const res = await axios.patch("/api/db/responses", { payload, call_id });
 
-  return data;
+    return res.data?.data ?? null;
+  } catch (error) {
+    console.error("saveResponse failed:", error);
+
+    return null;
+  }
 };
 
 const getAllResponses = async (interviewId: string) => {
   try {
-    const { data, error } = await supabase
-      .from("response")
-      .select("*")
-      .eq("interview_id", interviewId)
-      .or("details.is.null, details->call_analysis.not.is.null")
-      .eq("is_ended", true)
-      .order("created_at", { ascending: false });
+    const res = await axios.get(`/api/db/responses?interviewId=${encodeURIComponent(interviewId)}`);
 
-    return data || [];
+    return res.data?.data || [];
   } catch (error) {
-    console.log(error);
+    console.error("getAllResponses failed:", error);
 
     return [];
   }
@@ -49,14 +41,13 @@ const getAllResponses = async (interviewId: string) => {
 
 const getResponseCountByOrganizationId = async (organizationId: string): Promise<number> => {
   try {
-    const { count, error } = await supabase
-      .from("interview")
-      .select("response(id)", { count: "exact", head: true }) // join + count
-      .eq("organization_id", organizationId);
+    const res = await axios.get(
+      `/api/db/responses?organizationId=${encodeURIComponent(organizationId)}&mode=count`,
+    );
 
-    return count ?? 0;
+    return res.data?.data ?? 0;
   } catch (error) {
-    console.log(error);
+    console.error("getResponseCountByOrganizationId failed:", error);
 
     return 0;
   }
@@ -64,55 +55,43 @@ const getResponseCountByOrganizationId = async (organizationId: string): Promise
 
 const getAllEmailAddressesForInterview = async (interviewId: string) => {
   try {
-    const { data, error } = await supabase
-      .from("response")
-      .select("email")
-      .eq("interview_id", interviewId);
+    const res = await axios.get(
+      `/api/db/responses?interviewId=${encodeURIComponent(interviewId)}&mode=emails`,
+    );
 
-    return data || [];
+    return res.data?.data || [];
   } catch (error) {
-    console.log(error);
+    console.error("getAllEmailAddressesForInterview failed:", error);
 
     return [];
   }
 };
 
-const getResponseByCallId = async (id: string) => {
+const getResponseByCallId = async (callId: string) => {
   try {
-    const { data, error } = await supabase.from("response").select("*").filter("call_id", "eq", id);
+    const res = await axios.get(`/api/db/responses?callId=${encodeURIComponent(callId)}`);
 
-    return data ? data[0] : null;
+    return res.data?.data ?? null;
   } catch (error) {
-    console.log(error);
+    console.error("getResponseByCallId failed:", error);
 
-    return [];
+    return null;
   }
 };
 
-const deleteResponse = async (id: string) => {
-  const { error, data } = await supabase.from("response").delete().eq("call_id", id);
-  if (error) {
-    console.log(error);
+const deleteResponse = async (callId: string) => {
+  try {
+    const res = await axios.delete(`/api/db/responses?callId=${encodeURIComponent(callId)}`);
 
-    return [];
+    return res.data?.data ?? null;
+  } catch (error) {
+    console.error("deleteResponse failed:", error);
+
+    return null;
   }
-
-  return data;
 };
 
-const updateResponse = async (payload: any, call_id: string) => {
-  const { error, data } = await supabase
-    .from("response")
-    .update({ ...payload })
-    .eq("call_id", call_id);
-  if (error) {
-    console.log(error);
-
-    return [];
-  }
-
-  return data;
-};
+const updateResponse = saveResponse;
 
 export const ResponseService = {
   createResponse,
