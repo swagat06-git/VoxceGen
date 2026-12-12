@@ -43,57 +43,29 @@ All Speech-to-Text, Text-to-Speech, Voice Cloning, question generation, and inte
 1. Generate an API key in the Gnani portal.
 2. Add `GNANI_API_KEY` to `.env` (server-only; never prefixed with `NEXT_PUBLIC_`).
 
-## Getting Started locally
-
-First install the packages:
-
-```bash
-yarn
-```
-
-Run the development server:
+## Running Locally
 
 ```bash
 yarn dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser. Verify lint and TypeScript before pushing:
 
-## Self Hosting
+```bash
+yarn check:ci
+npx tsc --noEmit
+```
 
-We recommend using [Vercel](https://vercel.com/) to host the app.
+## Deploying on Vercel
+
+1. Connect the repository to [Vercel](https://vercel.com/) with framework preset **Next.js**.
+2. Configure all environment variables from `.env.example`, setting `NEXT_PUBLIC_LIVE_URL` and `NEXT_PUBLIC_SITE_URL` to your deployed domain (`https://<your-app>.vercel.app`).
+3. Ensure Clerk Dashboard redirects and allowed origins match your Vercel domain.
 
 ## Contributing
 
-If you'd like to contribute to FoloUp, feel free to fork the repository, make your changes, and submit a pull request. Contributions are welcomed and appreciated.
-
-For a detailed guide on contributing, read the [CONTRIBUTING.md](CONTRIBUTING.md) file.
-
-## Show Your Support 🌟
-
-If you find FoloUp helpful, please consider giving us a star on GitHub! It helps us reach more developers and continue improving the project.
-
-## Products built on top of FoloUp 🚀
-
-<div style="display: flex; flex-direction: row; gap: 40px; align-items: center;">
-  <a href="https://talvin.ai/" target="_blank" style="text-align: center; text-decoration: none;">
-    <img src="https://pbs.twimg.com/profile_images/1910041959508422656/OEnXp-kO_400x400.jpg" alt="Talvin AI Logo" height="100" style="border-radius: 20%;">
-    <p>Talvin AI</p>
-  </a>
-  <a href="https://tryrapidscreen.com/" target="_blank" style="text-align: center; text-decoration: none;">
-    <img src="https://media.licdn.com/dms/image/v2/D4E0BAQGbqXmQPuIQ2Q/company-logo_200_200/B4EZaWsDTcHcAM-/0/1746284852800/tryhiregenius_logo?e=1764201600&v=beta&t=WCrVzO0pczI72ZRR-1mbblF7NdMhS-5XdeiAO6Q5-7w" alt="Rapidscreen Logo" height="100" style="border-radius: 20%;">
-    <p>Rapidscreen</p>
-  </a>
-  <a href="https://techifysolutions.com/blog/interview-screening-with-ai/" target="_blank" style="text-align: center; text-decoration: none;">
-  <img src="https://media.licdn.com/dms/image/v2/C4E0BAQFMfuKEtkDeGA/company-logo_200_200/company-logo_200_200/0/1633590742751/techify_solutions_pvt_ltd_logo?e=1764201600&v=beta&t=A6S_wFET56L1j037GOnEUaitHZQD032ybOY0-Cm4l5Q" alt="Techify Logo" height="100" style="border-radius: 20%;">
-  <p>Techify Solutions</p>
-  </a>
-</div>
-
-## Contact
-
-If you have any questions or feedback, please feel free to reach out to us at [suveen.te1[at]gmail.com](mailto:suveen.te1@gmail.com).
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 
 ## License
 
-The software code is licensed under the MIT License.
+Licensed under the MIT License.
