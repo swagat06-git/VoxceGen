@@ -29,7 +29,7 @@ function Navbar() {
           </div>
         </div>
         <div className="flex items-center">
-          <UserButton afterSignOutUrl="/sign-in" signInUrl="/sign-in" />
+          <UserButton signInUrl="/sign-in" />
         </div>
       </div>
     </div>
