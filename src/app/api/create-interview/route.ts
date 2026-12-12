@@ -21,7 +21,10 @@ export async function POST(req: Request) {
 
     logger.info("create-interview request received");
 
-    const payload = body.interviewData;
+    const payload = body?.interviewData;
+    if (!payload) {
+      return NextResponse.json({ error: "Missing interviewData" }, { status: 400 });
+    }
 
     let readableSlug = null;
     if (body.organizationName && payload?.name) {
