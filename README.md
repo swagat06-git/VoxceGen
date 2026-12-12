@@ -62,10 +62,6 @@ npx tsc --noEmit
 2. Configure all environment variables from `.env.example`, setting `NEXT_PUBLIC_LIVE_URL` and `NEXT_PUBLIC_SITE_URL` to your deployed domain (`https://<your-app>.vercel.app`).
 3. Ensure Clerk Dashboard redirects and allowed origins match your Vercel domain.
 
-## Contributing
-
-Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
-
 ## License
 
 Licensed under the MIT License.
