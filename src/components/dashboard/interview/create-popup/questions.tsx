@@ -95,7 +95,7 @@ function QuestionsPopup({ interviewData, setProceed, setOpen }: Props) {
   return (
     <div>
       <div
-        className={`text-center px-1 flex flex-col justify-top items-center w-[38rem] ${
+        className={`text-center px-1 flex flex-col justify-top items-center w-full max-w-[38rem] ${
           interviewData.question_count > 1 ? "h-[29rem]" : ""
         } `}
       >
