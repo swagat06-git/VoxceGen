@@ -8,14 +8,14 @@ export async function POST(req: Request) {
     const body = await req.json();
     const { text, interviewerId, voice, languageCode } = body;
 
-    if (!text || typeof text !== "string") {
+    if (!text || typeof text !== "string" || !text.trim()) {
       return NextResponse.json({ error: "text is required" }, { status: 400 });
     }
 
     const interviewer = interviewerId ? await dbInterviewers.getInterviewer(interviewerId) : null;
 
     const { audioBuffer, contentType } = await gnaniTextToSpeech({
-      text,
+      text: text.trim(),
       voice: voice || interviewer?.voice_id || "Shivani",
       languageCode: languageCode || interviewer?.language_code || "en-IN",
       speakerEmbedding: interviewer?.voice_clone_embedding || null,

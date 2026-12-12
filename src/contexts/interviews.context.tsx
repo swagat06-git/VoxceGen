@@ -2,8 +2,8 @@
 
 import { InterviewService } from "@/services/interviews.service";
 import type { Interview } from "@/types/interview";
-import { useClerk, useOrganization } from "@clerk/nextjs";
-import React, { useState, useContext, type ReactNode, useEffect } from "react";
+import { useAuth, useClerk, useOrganization } from "@clerk/nextjs";
+import React, { useContext, useState, type ReactNode, useEffect } from "react";
 
 interface InterviewContextProps {
   interviews: Interview[];
@@ -27,11 +27,17 @@ interface InterviewProviderProps {
   children: ReactNode;
 }
 
-export function InterviewProvider({ children }: InterviewProviderProps) {
-  const [interviews, setInterviews] = useState<Interview[]>([]);
+function SignedInInterviewSync({
+  setInterviews,
+  setInterviewsLoading,
+  fetchRef,
+}: {
+  setInterviews: React.Dispatch<React.SetStateAction<Interview[]>>;
+  setInterviewsLoading: (interviewsLoading: boolean) => void;
+  fetchRef: React.MutableRefObject<() => void>;
+}) {
   const { user } = useClerk();
   const { organization } = useOrganization();
-  const [interviewsLoading, setInterviewsLoading] = useState(false);
 
   const fetchInterviews = async () => {
     try {
@@ -48,11 +54,7 @@ export function InterviewProvider({ children }: InterviewProviderProps) {
     setInterviewsLoading(false);
   };
 
-  const getInterviewById = async (interviewId: string) => {
-    const response = await InterviewService.getInterviewById(interviewId);
-
-    return response;
-  };
+  fetchRef.current = fetchInterviews;
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
@@ -61,6 +63,25 @@ export function InterviewProvider({ children }: InterviewProviderProps) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [organization?.id, user?.id]);
+
+  return null;
+}
+
+export function InterviewProvider({ children }: InterviewProviderProps) {
+  const [interviews, setInterviews] = useState<Interview[]>([]);
+  const [interviewsLoading, setInterviewsLoading] = useState(false);
+  const { isSignedIn } = useAuth();
+  const fetchRef = React.useRef<() => void>(() => {});
+
+  const fetchInterviews = () => {
+    fetchRef.current();
+  };
+
+  const getInterviewById = async (interviewId: string) => {
+    const response = await InterviewService.getInterviewById(interviewId);
+
+    return response;
+  };
 
   return (
     <InterviewContext.Provider
@@ -73,6 +94,13 @@ export function InterviewProvider({ children }: InterviewProviderProps) {
         fetchInterviews,
       }}
     >
+      {isSignedIn ? (
+        <SignedInInterviewSync
+          setInterviews={setInterviews}
+          setInterviewsLoading={setInterviewsLoading}
+          fetchRef={fetchRef}
+        />
+      ) : null}
       {children}
     </InterviewContext.Provider>
   );

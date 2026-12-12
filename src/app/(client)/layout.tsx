@@ -21,7 +21,7 @@ const metadata = {
     siteName: "VoxceGen Gnani.ai",
     images: [
       {
-        url: "/FoloUp.png",
+        url: "/Loading-Time.png",
         width: 800,
         height: 600,
       },
@@ -50,6 +50,7 @@ export default function RootLayout({
         <ClerkProvider
           dynamic
           signInFallbackRedirectUrl={"/dashboard"}
+          signUpFallbackRedirectUrl={"/dashboard"}
           afterSignOutUrl={"/sign-in"}
         >
           <Providers>
