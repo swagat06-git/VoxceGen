@@ -1,6 +1,13 @@
+export interface VoiceCloneEmbedding {
+  embedding: string;
+  shape: number[];
+  dtype: string;
+}
+
 export interface Interviewer {
   id: bigint;
-  user_id: string;
+  user_id?: string | null;
+  organization_id?: string | null;
   created_at: Date;
   name: string;
   rapport: number;
@@ -9,6 +16,9 @@ export interface Interviewer {
   speed: number;
   image: string;
   description: string;
-  audio: string;
-  agent_id: string;
+  audio?: string | null;
+  agent_id?: string | null;
+  voice_id?: string | null;
+  voice_clone_embedding?: VoiceCloneEmbedding | null;
+  language_code?: string | null;
 }
