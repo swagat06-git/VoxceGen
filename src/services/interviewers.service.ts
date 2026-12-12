@@ -1,6 +1,4 @@
-import { createClientComponentClient } from "@supabase/auth-helpers-nextjs";
-
-const supabase = createClientComponentClient();
+import { supabase } from "@/lib/supabase";
 
 const getAllInterviewers = async (clientId = "") => {
   try {

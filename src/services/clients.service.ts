@@ -1,6 +1,4 @@
-import { createClientComponentClient } from "@supabase/auth-helpers-nextjs";
-
-const supabase = createClientComponentClient();
+import { supabase } from "@/lib/supabase";
 
 const updateOrganization = async (payload: any, id: string) => {
   const { error, data } = await supabase
