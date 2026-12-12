@@ -61,7 +61,7 @@ export default function RootLayout({
                 <Navbar />
                 <div className="flex flex-row h-screen">
                   <SideMenu />
-                  <div className="ml-[200px] pt-[64px] h-full overflow-y-auto flex-grow">
+                  <div className="md:ml-[200px] pt-[64px] pb-20 md:pb-0 h-full overflow-y-auto flex-grow">
                     {children}
                   </div>
                 </div>

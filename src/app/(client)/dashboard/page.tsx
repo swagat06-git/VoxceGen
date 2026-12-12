@@ -84,7 +84,7 @@ function Interviews() {
   }, [organization, currentPlan, allowedResponsesCount]);
 
   return (
-    <main className="p-8 pt-0 ml-12 mr-auto rounded-md">
+    <main className="p-4 md:p-8 pt-0 md:ml-12 mr-auto rounded-md">
       <div className="flex flex-col items-left">
         <h2 className="mr-2 text-2xl font-semibold tracking-tight mt-8">My Interviews</h2>
         <h3 className=" text-sm tracking-tight text-gray-600 font-medium ">
@@ -120,7 +120,7 @@ function Interviews() {
                       You have reached your limit for the free trial. Please upgrade to pro to
                       continue using our features.
                     </p>
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                       <div className="flex justify-center items-center">
                         <Image
                           src={"/Premium-Plan-Icon.png"}
