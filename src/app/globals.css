@@ -89,19 +89,12 @@
 }
 
 @layer utilities {
-  .vox-stripe-mesh {
-    background-color: #635bff;
-    background-image: radial-gradient(at 12% 78%, #90e0ff 0px, transparent 52%),
-      radial-gradient(at 22% 52%, #ffcb57 0px, transparent 48%),
-      radial-gradient(at 52% 28%, #ff6b8b 0px, transparent 52%),
-      radial-gradient(at 78% 18%, #a960ee 0px, transparent 54%),
-      radial-gradient(at 92% 64%, #7c5cff 0px, transparent 52%),
-      linear-gradient(135deg, #4f46e5 0%, #a960ee 48%, #ff6b8b 82%, #ffcb57 100%);
-  }
-
-  .vox-stripe-grid {
-    background-image: linear-gradient(to right, rgba(10, 37, 64, 0.045) 1px, transparent 1px);
-    background-size: 25% 100%;
+  .vox-mesh-hero {
+    background-color: #ffffff;
+    background-image: radial-gradient(at 8% 12%, rgba(144, 224, 255, 0.28) 0px, transparent 48%),
+      radial-gradient(at 88% 8%, rgba(169, 96, 238, 0.18) 0px, transparent 46%),
+      radial-gradient(at 64% 38%, rgba(255, 107, 139, 0.14) 0px, transparent 44%),
+      radial-gradient(at 24% 42%, rgba(255, 203, 87, 0.18) 0px, transparent 42%);
   }
 
   .vox-mesh-bar {
