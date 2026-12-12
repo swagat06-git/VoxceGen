@@ -8,6 +8,9 @@ export async function POST(req: Request) {
 
   try {
     const body = await req.json();
+    if (!body?.id || typeof body.id !== "string") {
+      return NextResponse.json({ error: "Missing call id" }, { status: 400 });
+    }
     const callDetails = await dbResponses.getResponseByCallId(body.id);
 
     if (!callDetails) {
