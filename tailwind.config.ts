@@ -1,3 +1,4 @@
+// Tailwind CSS theme & VoxceGen UI design tokens
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   darkMode: ["class"],
