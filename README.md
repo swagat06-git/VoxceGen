@@ -33,7 +33,7 @@ Clerk protects the recruiter dashboard (`/dashboard`, `/interviews`) while keepi
 
 ## Database Setup ([Supabase](https://supabase.com/))
 
-1. Create a Supabase project and run [`supabase_schema.sql`](supabase_schema.sql) in the SQL Editor (includes voice cloning columns, foreign-key indexes, and Row Level Security).
+1. Create a Supabase project and run [`supabase/schema.sql`](supabase/schema.sql) in the SQL Editor (includes voice cloning columns, foreign-key indexes, and Row Level Security).
 2. Add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and server-only `SUPABASE_SERVICE_ROLE_KEY` to `.env`.
 
 ## Gnani.ai Setup ([Gnani.ai](https://www.gnani.ai/))
