@@ -10,10 +10,10 @@ interface Props {
 
 function InterviewerDetailsModal({ interviewer }: Props) {
   return (
-    <div className="text-center w-[40rem]">
+    <div className="text-center w-full max-w-[40rem]">
       <CardTitle className="text-3xl text mt-0 p-0 font-semibold ">{interviewer?.name}</CardTitle>
       <div className="mt-1 p-2 flex flex-col justify-center items-center">
-        <div className="flex flex-row justify-center space-x-10 items-center">
+        <div className="flex flex-col md:flex-row justify-center md:space-x-10 gap-4 md:gap-0 items-center">
           <div className=" flex items-center justify-center border-4 overflow-hidden border-gray-500 rounded-xl h-48 w-44">
             {interviewer?.image ? (
               <Image
@@ -26,7 +26,7 @@ function InterviewerDetailsModal({ interviewer }: Props) {
             ) : null}
           </div>
           <div className="flex flex-col gap-2">
-            <p className="text-sm leading-relaxed  mt-0 whitespace-normal w-[25rem] text-justify">
+            <p className="text-sm leading-relaxed  mt-0 whitespace-normal w-full md:w-[25rem] text-justify">
               {interviewer?.description}
             </p>
             {interviewer?.audio && (
@@ -35,7 +35,7 @@ function InterviewerDetailsModal({ interviewer }: Props) {
           </div>
         </div>
         <h3 className="text-mg m-0 p-0 mt-5 ml-0 font-medium">Interviewer Settings:</h3>
-        <div className="flex flex-row space-x-14 justify-center items-start">
+        <div className="flex flex-col md:flex-row md:space-x-14 justify-center items-center md:items-start">
           <div className=" mt-2 flex flex-col justify-start items-start">
             <div className="flex flex-row justify-between items-center mb-2">
               <h4 className="w-20 text-left">Empathy</h4>
