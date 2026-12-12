@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoxceGen × Gnani.ai — Synthwave Infinite Walkthrough</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/explore/styles.css" />
+</head>
+<body>
+  <div id="app" class="scene">
+    <!-- Synthwave Sky, Stars, Sun, Skyline & Perspective Grid -->
+    <canvas id="synthwave-canvas" aria-hidden="true"></canvas>
+
+    <!-- Atmospheric horizon glow & subtle vignette -->
+    <div class="horizon-glow" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <!-- Top Navigation / HUD -->
+    <header class="hud-top">
+      <div class="brand-cluster">
+        <a href="/" class="brand-pill" style="text-decoration: none;">
+          <span class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="8" width="2.5" height="8" rx="1.25" fill="#fbbf24" />
+              <rect x="7.5" y="4" width="2.5" height="16" rx="1.25" fill="#38bdf8" />
+              <rect x="12" y="6" width="2.5" height="12" rx="1.25" fill="#f472b6" />
+              <rect x="16.5" y="3" width="2.5" height="18" rx="1.25" fill="#a855f7" />
+            </svg>
+          </span>
+          <span class="brand-name">VoxceGen</span>
+        </a>
+        <span class="brand-divider" aria-hidden="true">×</span>
+        <div class="partner-badge">
+          <span class="partner-dot" aria-hidden="true"></span>
+          <span>gnani.ai</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="toggle-autoplay" class="hud-btn hud-btn--primary" type="button" aria-pressed="true">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span id="autoplay-label">AUTO GLIDE: ON</span>
+        </button>
+        <button id="next-step-btn" class="hud-btn hud-btn--ghost" type="button">
+          NEXT STEP →
+        </button>
+        <a href="/sign-in" class="hud-btn hud-btn--ghost" style="text-decoration: none;">
+          GET STARTED →
+        </a>
+      </div>
+    </header>
+
+    <!-- 3D Infinite Carousel Stage -->
+    <main class="stage" aria-label="VoxceGen 4-Step Walkthrough Infinite Carousel">
+      <div id="carousel-track" class="carousel-track"></div>
+    </main>
+
+    <!-- Bottom Pagination & Scroll Hint -->
+    <footer class="hud-bottom">
+      <div id="pagination-dots" class="pagination-dots" role="tablist" aria-label="Walkthrough steps"></div>
+      <div class="scroll-hint">
+        <span>Scroll, drag, or use ← → keys • Infinite loop</span>
+      </div>
+    </footer>
+
+    <!-- Subtle bottom-right sparkle -->
+    <div class="corner-sparkle" aria-hidden="true">✦</div>
+  </div>
+
+  <script src="/explore/app.js"></script>
+</body>
+</html>

@@ -299,7 +299,7 @@ function InterviewHome({ params, searchParams }: Props) {
                 <TooltipTrigger asChild>
                   <Button
                     className={
-                      "bg-transparent shadow-none relative text-xs text-indigo-600 px-1 h-7 hover:scale-110 hover:bg-transparent"
+                      "bg-transparent shadow-none relative text-xs text-[#635bff] px-1 h-7 hover:scale-110 hover:bg-transparent"
                     }
                     variant={"secondary"}
                     onClick={(event) => {
@@ -319,7 +319,7 @@ function InterviewHome({ params, searchParams }: Props) {
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
-                    className="bg-transparent shadow-none text-xs text-indigo-600 px-0 h-7 hover:scale-110 relative"
+                    className="bg-transparent shadow-none text-xs text-[#635bff] px-0 h-7 hover:scale-110 relative"
                     onClick={(event) => {
                       event.stopPropagation();
                       seeInterviewPreviewPage();
@@ -337,7 +337,7 @@ function InterviewHome({ params, searchParams }: Props) {
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
-                    className="bg-transparent shadow-none text-xs text-indigo-600 px-0 h-7 hover:scale-110 relative"
+                    className="bg-transparent shadow-none text-xs text-[#635bff] px-0 h-7 hover:scale-110 relative"
                     onClick={(event) => {
                       event.stopPropagation();
                       setShowColorPicker(!showColorPicker);
@@ -355,7 +355,7 @@ function InterviewHome({ params, searchParams }: Props) {
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
-                    className="bg-transparent shadow-none text-xs text-indigo-600 px-0 h-7 hover:scale-110 relative"
+                    className="bg-transparent shadow-none text-xs text-[#635bff] px-0 h-7 hover:scale-110 relative"
                     onClick={(event) => {
                       router.push(`/interviews/${resolvedParams.interviewId}?edit=true`);
                     }}
@@ -386,7 +386,7 @@ function InterviewHome({ params, searchParams }: Props) {
                   <span className="ms-3 my-auto text-sm">Active</span>
                   <Switch
                     checked={isActive}
-                    className={`ms-3 my-auto ${isActive ? "bg-indigo-600" : "bg-[#E6E7EB]"}`}
+                    className={`ms-3 my-auto ${isActive ? "bg-[#635bff]" : "bg-[#E6E7EB]"}`}
                     onCheckedChange={handleToggle}
                   />
                 </>
@@ -394,14 +394,14 @@ function InterviewHome({ params, searchParams }: Props) {
             </div>
           </div>
           <div className="flex flex-col md:flex-row w-full p-2 h-[85%] gap-2 md:gap-1">
-            <div className="w-full md:w-[20%] max-h-64 md:max-h-none flex flex-col p-2 divide-y-2 rounded-sm border-2 border-slate-100">
+            <div className="w-full md:w-[20%] max-h-64 md:max-h-none flex flex-col p-2 divide-y-2 rounded-sm border border-[#e3e8ee] bg-[#f6f9fc]">
               <div className="flex w-full justify-center py-2">
                 <Select
                   onValueChange={async (newValue: string) => {
                     setFilterStatus(newValue);
                   }}
                 >
-                  <SelectTrigger className="w-[95%] bg-slate-100 rounded-lg">
+                  <SelectTrigger className="w-[95%] bg-white border-[#e3e8ee] rounded-lg">
                     <Filter size={18} className=" text-slate-400" />
                     <SelectValue placeholder="Filter By" />
                   </SelectTrigger>
@@ -445,10 +445,10 @@ function InterviewHome({ params, searchParams }: Props) {
                   filterResponses().map((response) => (
                     <button
                       type="button"
-                      className={`p-2 rounded-md hover:bg-indigo-100 border-2 my-1 text-left text-xs ${
+                      className={`p-2 rounded-md hover:bg-[#635bff]/10 border my-1 text-left text-xs ${
                         resolvedSearchParams.call === response.call_id
-                          ? "bg-indigo-200"
-                          : "border-indigo-100"
+                          ? "bg-[#635bff]/15 border-[#635bff]/40"
+                          : "bg-white border-[#e3e8ee]"
                       } flex flex-row justify-between cursor-pointer w-full`}
                       key={response?.id}
                       onClick={() => {

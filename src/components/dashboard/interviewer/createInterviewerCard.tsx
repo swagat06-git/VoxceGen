@@ -164,14 +164,14 @@ const CreateInterviewerCard = () => {
   return (
     <>
       <Card
-        className="p-0 inline-block cursor-pointer hover:scale-105 ease-in-out duration-300 h-40 w-36 ml-1 mr-3 rounded-xl shrink-0 overflow-hidden shadow-md border-dashed border-2 border-indigo-400"
+        className="p-0 inline-block cursor-pointer hover:scale-105 ease-in-out duration-300 h-40 w-36 ml-1 mr-3 rounded-xl shrink-0 overflow-hidden shadow-sm border-dashed border-2 border-[#635bff]/45 bg-[#f6f9fc]/70 hover:border-[#635bff]"
         onClick={() => setOpen(true)}
       >
         <CardContent className="p-2 flex flex-col items-center justify-center h-full whitespace-normal">
-          <div className="w-10 h-10 rounded-full bg-indigo-600 text-white flex items-center justify-center mb-2 shrink-0">
+          <div className="w-10 h-10 rounded-full bg-[#635bff] text-white flex items-center justify-center mb-2 shrink-0">
             <Plus size={22} />
           </div>
-          <p className="text-xs font-medium text-center text-wrap leading-snug">
+          <p className="text-xs font-medium text-center text-wrap leading-snug text-[#0a2540]">
             Create / Clone Voice Interviewer
           </p>
         </CardContent>

@@ -86,8 +86,10 @@ function Interviews() {
   return (
     <main className="p-4 md:p-8 pt-0 md:ml-12 mr-auto rounded-md">
       <div className="flex flex-col items-left">
-        <h2 className="mr-2 text-2xl font-semibold tracking-tight mt-8">My Interviews</h2>
-        <h3 className=" text-sm tracking-tight text-gray-600 font-medium ">
+        <h2 className="mr-2 text-2xl font-semibold tracking-tight mt-8 text-[#0a2540]">
+          My Interviews
+        </h2>
+        <h3 className="text-sm tracking-tight text-[#425466] font-medium">
           Start getting responses now!
         </h3>
         <div className="relative flex items-center mt-1 flex-wrap">

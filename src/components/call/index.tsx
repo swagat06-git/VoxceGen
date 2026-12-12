@@ -470,10 +470,10 @@ function Call({ interview }: InterviewProps) {
     }
   }, [isEnded]);
 
-  const themeColor = interview.theme_color || "#4F46E5";
+  const themeColor = interview.theme_color || "#635bff";
 
   return (
-    <div className="flex justify-center items-center min-h-screen bg-gray-100">
+    <div className="flex justify-center items-center min-h-screen bg-[#f6f9fc]">
       {isStarted && !isEnded && <TabSwitchWarning />}
       <div className="bg-white rounded-md md:w-[80%] w-[90%]">
         <Card className="h-[88vh] rounded-lg border-2 border-b-4 border-r-4 border-black text-xl font-bold transition-all md:block dark:border-white flex flex-col justify-between">

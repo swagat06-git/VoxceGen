@@ -5,12 +5,11 @@ const nextConfig = {
   outputFileTracingIncludes: {
     "/*": ["./node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs"],
   },
-  async redirects() {
+  async rewrites() {
     return [
       {
-        source: "/",
-        destination: "/dashboard",
-        permanent: true,
+        source: "/explore",
+        destination: "/explore/index.html",
       },
     ];
   },
