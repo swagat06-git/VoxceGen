@@ -33,6 +33,9 @@ export function testEmail(email: string) {
 }
 
 export function convertSecondstoMMSS(seconds: number) {
+  if (!Number.isFinite(seconds) || seconds < 0) {
+    return "0m 00s";
+  }
   const minutes = Math.trunc(seconds / 60);
   const remainingSeconds = Math.round(seconds % 60);
 
