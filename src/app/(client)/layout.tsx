@@ -50,6 +50,7 @@ export default function RootLayout({
         <ClerkProvider
           dynamic
           signInFallbackRedirectUrl={"/dashboard"}
+          signUpFallbackRedirectUrl={"/dashboard"}
           afterSignOutUrl={"/sign-in"}
         >
           <Providers>
