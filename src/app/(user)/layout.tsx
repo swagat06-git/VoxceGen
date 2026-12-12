@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     siteName: "VoxceGen Gnani.ai",
     images: [
       {
-        url: "/FoloUp.png",
+        url: "/Loading-Time.png",
         width: 800,
         height: 600,
       },
