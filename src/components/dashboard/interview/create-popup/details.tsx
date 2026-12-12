@@ -148,14 +148,14 @@ function DetailsPopup({
 
   return (
     <>
-      <div className="text-center w-[38rem]">
+      <div className="text-center w-full max-w-[38rem]">
         <h1 className="text-xl font-semibold">Create an Interview</h1>
-        <div className="flex flex-col justify-center items-start mt-4 ml-10 mr-8">
-          <div className="flex flex-row justify-center items-center">
-            <h3 className="text-sm font-medium">Interview Name:</h3>
+        <div className="flex flex-col justify-center items-start mt-4 ml-2 sm:ml-10 mr-2 sm:mr-8">
+          <div className="flex flex-col sm:flex-row justify-center sm:items-center w-full gap-2 sm:gap-0">
+            <h3 className="text-sm font-medium text-left shrink-0">Interview Name:</h3>
             <input
               type="text"
-              className="border-b-2 focus:outline-none border-gray-500 px-2 w-96 py-0.5 ml-3"
+              className="border-b-2 focus:outline-none border-gray-500 px-2 w-full sm:w-96 py-0.5 sm:ml-3"
               placeholder="e.g. Name of the Interview"
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -163,10 +163,10 @@ function DetailsPopup({
             />
           </div>
           <h3 className="text-sm mt-3 font-medium">Select an Interviewer:</h3>
-          <div className="relative flex items-center mt-1">
+          <div className="relative flex items-center mt-1 w-full">
             <div
               id="slider-3"
-              className=" h-36 pt-1 overflow-x-scroll scroll whitespace-nowrap scroll-smooth scrollbar-hide w-[27.5rem]"
+              className=" h-36 pt-1 overflow-x-scroll scroll whitespace-nowrap scroll-smooth scrollbar-hide w-full max-w-[27.5rem]"
             >
               {interviewers.map((item) => (
                 <div

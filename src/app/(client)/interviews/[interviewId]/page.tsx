@@ -393,8 +393,8 @@ function InterviewHome({ params, searchParams }: Props) {
               )}
             </div>
           </div>
-          <div className="flex flex-row w-full p-2 h-[85%] gap-1 ">
-            <div className="w-[20%] flex flex-col p-2 divide-y-2 rounded-sm border-2 border-slate-100">
+          <div className="flex flex-col md:flex-row w-full p-2 h-[85%] gap-2 md:gap-1">
+            <div className="w-full md:w-[20%] max-h-64 md:max-h-none flex flex-col p-2 divide-y-2 rounded-sm border-2 border-slate-100">
               <div className="flex w-full justify-center py-2">
                 <Select
                   onValueChange={async (newValue: string) => {

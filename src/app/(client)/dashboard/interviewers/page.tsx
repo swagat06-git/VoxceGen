@@ -35,7 +35,7 @@ function Interviewers() {
   }
 
   return (
-    <main className="p-8 pt-0 ml-12 mr-auto rounded-md">
+    <main className="p-4 md:p-8 pt-0 md:ml-12 mr-auto rounded-md">
       <div className="flex flex-col items-left">
         <div className="flex flex-row mt-5">
           <div>
@@ -48,7 +48,7 @@ function Interviewers() {
         <div className="relative flex items-center mt-4">
           <div
             id="slider"
-            className="h-44 pt-2 overflow-x-scroll scroll whitespace-nowrap scroll-smooth scrollbar-hide w-[44rem] flex items-center"
+            className="h-44 pt-2 overflow-x-scroll scroll whitespace-nowrap scroll-smooth scrollbar-hide w-full max-w-[44rem] flex items-center"
           >
             {interviewers.length === 0 && !interviewersLoading ? <CreateInterviewerButton /> : null}
             <CreateInterviewerCard />

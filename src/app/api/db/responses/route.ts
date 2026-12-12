@@ -51,6 +51,9 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   try {
     const body = await req.json();
+    if (!body?.interview_id || !body?.call_id) {
+      return NextResponse.json({ error: "Missing interview_id or call_id" }, { status: 400 });
+    }
     const id = await dbResponses.createResponse(body);
 
     return NextResponse.json({ data: id });
@@ -64,6 +67,9 @@ export async function POST(req: Request) {
 export async function PATCH(req: Request) {
   try {
     const body = await req.json();
+    if (!body?.call_id || !body?.payload) {
+      return NextResponse.json({ error: "Missing call_id or payload" }, { status: 400 });
+    }
     const updated = await dbResponses.saveResponse(body.payload, body.call_id);
 
     return NextResponse.json({ data: updated });

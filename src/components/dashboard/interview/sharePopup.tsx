@@ -44,7 +44,10 @@ function SharePopup({ open, onClose, shareContent }: SharePopupProps) {
         setTimeout(() => onClose(), 1000);
       },
 
-      (err) => console.error("Failed to copy", err.message),
+      (err) => {
+        console.error("Failed to copy", err.message);
+        toast.error("Failed to copy link to clipboard.");
+      },
     );
   };
 
@@ -60,7 +63,10 @@ function SharePopup({ open, onClose, shareContent }: SharePopupProps) {
         setTimeout(() => setCopiedEmbed(false), 2000);
         setTimeout(() => onClose(), 1000);
       },
-      (err) => console.error("Failed to copy", err.message),
+      (err) => {
+        console.error("Failed to copy", err.message);
+        toast.error("Failed to copy embed code to clipboard.");
+      },
     );
   };
 
@@ -70,7 +76,7 @@ function SharePopup({ open, onClose, shareContent }: SharePopupProps) {
 
   return (
     <Modal open={open} closeOnOutsideClick={false} onClose={onClose}>
-      <div className="w-[28rem] flex flex-col">
+      <div className="w-full max-w-[28rem] flex flex-col">
         <p className="text-lg font-semibold mb-4">Share via:</p>
         <div className="h-auto rounded-xl">
           <Tabs value={activeTab} className="flex flex-col h-full" onValueChange={setActiveTab}>

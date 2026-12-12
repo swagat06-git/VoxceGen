@@ -32,10 +32,11 @@ export function FeedbackForm({ onSubmit, email }: FeedbackFormProps) {
     <div className="p-4">
       <h3 className="text-lg font-semibold mb-4">Are you satisfied with the platform?</h3>
       <div className="flex justify-center space-x-4 mb-4">
-        {Object.values(SatisfactionLevel).map((emoji) => (
+        {Object.entries(SatisfactionLevel).map(([label, emoji]) => (
           <button
             type="button"
             key={emoji}
+            aria-label={`Rate experience as ${label}`}
             className={`text-3xl ${satisfaction === emoji ? "border-2 border-indigo-600" : ""}`}
             onClick={() => setSatisfaction(emoji)}
           >

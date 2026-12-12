@@ -151,7 +151,7 @@ function CallInfo({ call_id, onDeleteResponse, onCandidateStatusChange }: CallPr
   };
 
   return (
-    <div className="h-screen z-[10] mx-2 mb-[100px] overflow-y-scroll">
+    <div className="min-h-screen md:h-screen z-[10] px-2 md:mx-2 pb-20 md:mb-[100px] md:overflow-y-scroll">
       {isLoading ? (
         <div className="flex flex-col items-center justify-center h-[75%] w-full">
           <LoaderWithText />

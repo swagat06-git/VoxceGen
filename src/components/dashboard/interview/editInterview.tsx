@@ -195,7 +195,7 @@ function EditInterview({ interview }: EditInterviewProps) {
         </div>
         <textarea
           value={description}
-          className="h-fit mt-3 ml-2 py-2 border-2 rounded-md w-[75%] px-2 border-gray-400"
+          className="h-fit mt-3 ml-2 py-2 border-2 rounded-md w-full md:w-[75%] px-2 border-gray-400"
           placeholder="Enter your interview description here."
           rows={3}
           onChange={(e) => {
@@ -208,19 +208,19 @@ function EditInterview({ interview }: EditInterviewProps) {
         <p className="mt-3 mb-1 ml-2 font-medium">Objective</p>
         <textarea
           value={objective}
-          className="h-fit mt-3 ml-2 py-2 border-2 rounded-md w-[75%] px-2 border-gray-400"
+          className="h-fit mt-3 ml-2 py-2 border-2 rounded-md w-full md:w-[75%] px-2 border-gray-400"
           placeholder="Enter your interview objective here."
           rows={3}
           onChange={(e) => setObjective(e.target.value)}
           onBlur={(e) => setObjective(e.target.value.trim())}
         />
         <div className="flex flex-row gap-3">
-          <div>
+          <div className="w-full">
             <p className="mt-3 mb-1 ml-2 font-medium">Interviewer</p>
             <div className=" flex items-center mt-1">
               <div
                 id="slider-3"
-                className=" h-32 pt-1 ml-2 overflow-x-scroll scroll whitespace-nowrap scroll-smooth scrollbar-hide w-[27.5rem]"
+                className=" h-32 pt-1 ml-2 overflow-x-scroll scroll whitespace-nowrap scroll-smooth scrollbar-hide w-full max-w-[27.5rem]"
               >
                 {interviewers.map((item) => (
                   <div
@@ -273,7 +273,7 @@ function EditInterview({ interview }: EditInterviewProps) {
             Note: If not anonymous, the interviewee&apos;s email and name will be collected.
           </span>
         </div>
-        <div className="flex flex-row justify-between w-[75%] gap-3 ml-2">
+        <div className="flex flex-wrap flex-row justify-between w-full md:w-[75%] gap-3 ml-2">
           <div className="flex flex-row justify-center items-center mt-5 ">
             <h3 className="font-medium ">No. of Questions:</h3>
             <input
@@ -316,7 +316,7 @@ function EditInterview({ interview }: EditInterviewProps) {
           </div>
         </div>
         <p className="mt-3 mb-1 ml-2 font-medium">Questions</p>
-        <ScrollArea className="flex ml-2 p-2 pr-4 mb-4 flex-col justify-center items-center w-[75%] max-h-[500px] bg-slate-100 rounded-md text-sm mt-3">
+        <ScrollArea className="flex ml-2 p-2 pr-4 mb-4 flex-col justify-center items-center w-full md:w-[75%] max-h-[500px] bg-slate-100 rounded-md text-sm mt-3">
           {questions.map((question, index) => (
             <QuestionCard
               key={question.id}

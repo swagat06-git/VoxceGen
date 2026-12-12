@@ -521,7 +521,7 @@ function Call({ interview }: InterviewProps) {
             </CardHeader>
 
             {!isStarted && !isEnded && !isOldUser && (
-              <div className="w-fit min-w-[400px] max-w-[420px] mx-auto mt-2 border border-indigo-200 rounded-md p-2 m-2 bg-slate-50">
+              <div className="w-[92%] sm:w-fit sm:min-w-[400px] max-w-[420px] mx-auto mt-2 border border-indigo-200 rounded-md p-2 m-2 bg-slate-50">
                 <div>
                   {interview?.logo_url && (
                     <div className="p-1 flex justify-center">
@@ -607,10 +607,10 @@ function Call({ interview }: InterviewProps) {
             )}
 
             {isStarted && !isEnded && !isOldUser && (
-              <div className="flex flex-row p-2 grow">
-                <div className="border-r-2 border-grey w-[50%] my-auto min-h-[70%]">
+              <div className="flex flex-col md:flex-row p-2 grow">
+                <div className="border-b-2 md:border-b-0 md:border-r-2 border-grey w-full md:w-[50%] my-auto md:min-h-[70%] pb-4 md:pb-0">
                   <div className="flex flex-col justify-evenly">
-                    <div className="text-[20px] w-[85%] md:text-[22px] mt-4 min-h-[220px] max-h-[240px] overflow-y-auto mx-auto px-6 font-medium">
+                    <div className="text-[18px] md:text-[22px] w-[92%] md:w-[85%] mt-4 min-h-[140px] md:min-h-[220px] max-h-[240px] overflow-y-auto px-3 md:px-6 mx-auto font-medium">
                       {lastInterviewerResponse}
                     </div>
                     <div className="flex flex-col mx-auto justify-center items-center align-middle mt-4">
@@ -638,10 +638,10 @@ function Call({ interview }: InterviewProps) {
                   </div>
                 </div>
 
-                <div className="flex flex-col justify-evenly w-[50%]">
+                <div className="flex flex-col justify-evenly w-full md:w-[50%] pt-4 md:pt-0">
                   <div
                     ref={lastUserResponseRef}
-                    className="text-[20px] w-[85%] md:text-[22px] mt-4 mx-auto h-[220px] px-6 overflow-y-auto font-normal text-gray-800"
+                    className="text-[18px] md:text-[22px] w-[92%] md:w-[85%] mt-4 mx-auto h-[140px] md:h-[220px] px-3 md:px-6 overflow-y-auto font-normal text-gray-800"
                   >
                     {turnPhase === "listening" && !lastUserResponse ? (
                       <span className="text-gray-400 italic text-base">
@@ -740,7 +740,7 @@ function Call({ interview }: InterviewProps) {
             )}
 
             {isEnded && !isOldUser && (
-              <div className="w-fit min-w-[400px] max-w-[400px] mx-auto mt-2 border border-indigo-200 rounded-md p-2 m-2 bg-slate-50 absolute -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2">
+              <div className="w-[90%] sm:w-fit sm:min-w-[400px] max-w-[400px] mx-auto mt-2 border border-indigo-200 rounded-md p-2 m-2 bg-slate-50 absolute -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2">
                 <div>
                   <div className="p-2 font-normal text-base mb-4 whitespace-pre-line">
                     <CheckCircleIcon className="h-[2rem] w-[2rem] mx-auto my-4 text-indigo-500" />
@@ -777,7 +777,7 @@ function Call({ interview }: InterviewProps) {
             )}
 
             {isOldUser && (
-              <div className="w-fit min-w-[400px] max-w-[400px] mx-auto mt-2 border border-indigo-200 rounded-md p-2 m-2 bg-slate-50 absolute -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2">
+              <div className="w-[90%] sm:w-fit sm:min-w-[400px] max-w-[400px] mx-auto mt-2 border border-indigo-200 rounded-md p-2 m-2 bg-slate-50 absolute -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2">
                 <div>
                   <div className="p-2 font-normal text-base mb-4 whitespace-pre-line">
                     <CheckCircleIcon className="h-[2rem] w-[2rem] mx-auto my-4 text-indigo-500" />

@@ -182,11 +182,11 @@ const CreateInterviewerCard = () => {
           setOpen(false);
         }}
       >
-        <div className="text-center w-[42rem] max-h-[85vh] overflow-y-auto px-1">
+        <div className="text-center w-full max-w-[42rem] max-h-[85vh] overflow-y-auto px-1">
           <CardTitle className="text-2xl mt-0 mb-3 p-0 font-semibold">
             Create Gnani AI Interviewer
           </CardTitle>
-          <div className="mt-2 p-2 flex flex-row justify-center space-x-8 items-start">
+          <div className="mt-2 p-2 flex flex-col md:flex-row justify-center items-center md:items-start md:space-x-8 gap-4 md:gap-0">
             <button
               type="button"
               className="flex flex-col items-center justify-center overflow-hidden border-4 border-gray-400 rounded-xl h-52 w-44 shrink-0"

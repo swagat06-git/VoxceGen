@@ -91,7 +91,11 @@ function InterviewCard({ name, interviewerId, id, url, readableSlug }: Props) {
         }, 2000);
       },
       (err) => {
-        console.log("failed to copy", err?.message);
+        console.error("Failed to copy interview link:", err?.message);
+        toast.error("Failed to copy interview link.", {
+          position: "bottom-right",
+          duration: 3000,
+        });
       },
     );
   };

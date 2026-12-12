@@ -9,9 +9,9 @@ function SideMenu() {
   const router = useRouter();
 
   return (
-    <div className="z-[10] bg-slate-100 p-6 w-[200px] fixed top-[64px] left-0 h-full">
-      <div className="flex flex-col gap-1">
-        <div className="flex flex-col justify-between gap-2">
+    <div className="z-[20] bg-slate-100 p-2 md:p-6 fixed bottom-0 left-0 right-0 border-t md:border-t-0 md:right-auto md:bottom-auto md:w-[200px] md:top-[64px] md:h-full">
+      <div className="flex flex-row md:flex-col gap-1">
+        <div className="flex flex-row md:flex-col justify-around md:justify-between gap-2 w-full">
           <button
             type="button"
             className={`flex flex-row p-3 rounded-md hover:bg-slate-200 cursor-pointer ${
