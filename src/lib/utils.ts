@@ -14,6 +14,9 @@ export function convertToAscii(inputString: string) {
 
 export function formatTimestampToDateHHMM(timestamp: string): string {
   const date = new Date(timestamp);
+  if (Number.isNaN(date.getTime())) {
+    return "";
+  }
 
   // Format date to YYYY-MM-DD
   const datePart = `${date.getDate().toString().padStart(2, "0")}-${(date.getMonth() + 1).toString().padStart(2, "0")}-${date.getFullYear()}`;
