@@ -1,16 +1,17 @@
-import { createClientComponentClient } from "@supabase/auth-helpers-nextjs";
+import { createClient } from "@supabase/supabase-js";
 
 /**
- * Creates a Supabase client configured with the public URL and publishable key
- * (falling back to the legacy anon key if present).
+ * Creates a public browser Supabase client using @supabase/supabase-js.
+ * Privileged database reads and writes run through Next.js API routes.
  */
 export function createSupabaseClient() {
-  return createClientComponentClient({
-    supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
-    supabaseKey:
-      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-  });
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+  const key =
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    "";
+
+  return createClient(url, key);
 }
 
 export const supabase = createSupabaseClient();
