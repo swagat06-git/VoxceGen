@@ -1,17 +1,19 @@
-import { supabase } from "@/lib/supabase";
+import axios from "axios";
 
 const updateOrganization = async (payload: any, id: string) => {
-  const { error, data } = await supabase
-    .from("organization")
-    .update({ ...payload })
-    .eq("id", id);
-  if (error) {
-    console.log(error);
+  try {
+    const res = await axios.post("/api/db/clients", {
+      action: "updateOrganization",
+      payload,
+      id,
+    });
 
-    return [];
+    return res.data?.data ?? null;
+  } catch (error) {
+    console.error("updateOrganization failed:", error);
+
+    return null;
   }
-
-  return data;
 };
 
 const getClientById = async (
@@ -20,86 +22,37 @@ const getClientById = async (
   organization_id?: string | null,
 ) => {
   try {
-    const { data, error } = await supabase.from("user").select("*").filter("id", "eq", id);
+    const res = await axios.post("/api/db/clients", {
+      action: "getClient",
+      id,
+      email,
+      organization_id,
+    });
 
-    if (!data || (data.length === 0 && email)) {
-      const { error, data } = await supabase
-        .from("user")
-        .insert({ id: id, email: email, organization_id: organization_id });
-
-      if (error) {
-        console.log(error);
-
-        return [];
-      }
-
-      return data ? data[0] : null;
-    }
-
-    if (data[0].organization_id !== organization_id) {
-      const { error, data } = await supabase
-        .from("user")
-        .update({ organization_id: organization_id })
-        .eq("id", id);
-
-      if (error) {
-        console.log(error);
-
-        return [];
-      }
-
-      return data ? data[0] : null;
-    }
-
-    return data ? data[0] : null;
+    return res.data?.data ?? null;
   } catch (error) {
-    console.log(error);
+    console.error("getClientById failed:", error);
 
-    return [];
+    return null;
   }
 };
 
 const getOrganizationById = async (organization_id?: string, organization_name?: string) => {
+  if (!organization_id) {
+    return null;
+  }
   try {
-    const { data, error } = await supabase
-      .from("organization")
-      .select("*")
-      .filter("id", "eq", organization_id);
+    const res = await axios.post("/api/db/clients", {
+      action: "getOrganization",
+      organization_id,
+      organization_name,
+    });
 
-    if (!data || data.length === 0) {
-      const { error, data } = await supabase
-        .from("organization")
-        .insert({ id: organization_id, name: organization_name });
-
-      if (error) {
-        console.log(error);
-
-        return [];
-      }
-
-      return data ? data[0] : null;
-    }
-
-    if (organization_name && data[0].name !== organization_name) {
-      const { error, data } = await supabase
-        .from("organization")
-        .update({ name: organization_name })
-        .eq("id", organization_id);
-
-      if (error) {
-        console.log(error);
-
-        return [];
-      }
-
-      return data ? data[0] : null;
-    }
-
-    return data ? data[0] : null;
+    return res.data?.data ?? null;
   } catch (error) {
-    console.log(error);
+    console.error("getOrganizationById failed:", error);
 
-    return [];
+    return null;
   }
 };
 
